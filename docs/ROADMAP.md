@@ -1,36 +1,39 @@
 # Roadmap
 
 ## Phase 0 — Repository restructuring
-- [x] Define project as Mesa Turnip driver build repository.
-- [x] Remove unrelated Android launcher scaffold.
-- [x] Document output scope and build architecture.
+- [x] Define the repository as a Mesa Turnip driver build project.
+- [x] Remove the unrelated Android launcher scaffold.
+- [x] Document target scope and architecture.
 
-## Phase 1 — Initial target and toolchain
-- [x] Choose Android Bionic / AArch64 / KGSL as the first build target.
-- [x] Choose AdrenoTools ZIP layout and metadata format.
-- [x] Set initial NDK, Android API, and platform SDK values.
-- [ ] Select the exact Mesa commit for the first validated build.
-- [ ] Pin resolved Meson/Ninja/Python dependency versions after the first successful CI run.
-- [ ] Confirm all GPU support claims against upstream and real-device tests.
+## Phase 1 — Baseline and toolchain
+- [x] Pin Mesa baseline: 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+- [x] Define Android Bionic / AArch64 / KGSL.
+- [x] Pin NDK r29 revision and official archive checksum.
+- [x] Align compiler target API and metadata minApi at 28.
+- [ ] Pin exact resolved Python/Meson/Ninja dependency versions.
 
-## Phase 2 — Build pipeline
-- [x] Implement full-SHA Mesa source checkout.
-- [x] Implement ordered patch manifest and strict patch application.
-- [x] Implement first-pass Android Bionic cross-compilation script.
-- [x] Implement AdrenoTools packaging and static artifact validation.
-- [x] Add manual GitHub Actions build workflow.
-- [ ] Validate the complete build by running the manual CI workflow and fixing any compile issues.
+## Phase 2 — Build and packaging
+- [x] Exact full-SHA Mesa checkout.
+- [x] Strict ordered patch manifest (currently empty).
+- [x] Android cross-build pipeline.
+- [x] AdrenoTools packaging and SHA-256 output.
+- [x] First complete build and artifact upload.
+- [x] Diagnose NDK alias mismatch: first artifact used NDK 27.3.13750724 although workflow configuration said r29.
+- [x] Add actual NDK revision validation and official r29 fallback download.
+- [x] Upgrade GitHub Actions to Node.js 24-compatible action versions.
+- [ ] Confirm corrected r29/API28 build through CI.
 
 ## Phase 3 — Runtime validation
-- [ ] Test driver loading through a compatible driver loader.
-- [ ] Run Vulkan smoke/conformance tests where practical.
-- [ ] Record device, GPU, Android version, loader, and test result.
-- [ ] Establish stable and experimental variants only when test evidence supports them.
+- [ ] Load the package through a compatible AdrenoTools driver loader.
+- [ ] Run Vulkan enumeration and graphics smoke tests.
+- [ ] Test real workloads for stability, rendering correctness, crashes, and thermal behavior.
+- [ ] Record GPU model, Android version, loader version, and results.
+- [ ] Establish a tested compatibility matrix before marking variants stable.
 
 ## Phase 4 — Releases and maintenance
 - [ ] Publish a release only after runtime validation.
-- [ ] Publish build metadata and checksums with every release.
-- [ ] Add scheduled upstream tracking only after stable builds.
+- [ ] Publish source commit, NDK/tool versions, licenses, metadata, and checksums.
 - [ ] Add release notes and rollback guidance.
+- [ ] Add scheduled upstream tracking only after a stable baseline exists.
 
-**Current status:** scripts and a manual workflow have been committed, but no build has run yet. The first workflow run is expected to reveal any missing dependencies or Mesa configuration changes.
+**Current status:** the first CI build produced a driver package, but audit found it silently used NDK r27d. The stricter r29/API28 build is being verified. Physical-device runtime validation remains outstanding.

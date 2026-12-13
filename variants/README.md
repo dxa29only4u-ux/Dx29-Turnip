@@ -1,20 +1,17 @@
 # Driver variants
 
-## Initial variant: android-arm64-kgsl
+## android-arm64-kgsl
 
 - Runtime: Android Bionic.
 - ABI: AArch64 / arm64-v8a.
 - Kernel interface: KGSL.
-- Patch stack: upstream only; patches/series.txt is empty.
-- Packaging: AdrenoTools ZIP.
-- Status: build pipeline scaffold only; compile and device compatibility are not yet verified.
+- Mesa baseline: 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+- NDK: r29, exact revision 29.0.14206865.
+- Compiler target API / metadata minApi: 28.
+- Custom patch stack: `patches/series.txt` is empty; Android compatibility preparation is recorded separately.
+- Package: AdrenoTools ZIP.
+- Status: first artifact compiled with NDK r27d because of an SDK alias mismatch; corrected pinned-r29 build is awaiting CI. Physical-device compatibility is untested.
 
-The build does not hardcode one phone model, Snapdragon SoC, GPU ID, or vendor-specific register configuration. Hardware support must be established from upstream Mesa support and real-device testing.
+The project is not hardcoded to one device, SoC, or GPU ID. That does not mean every Adreno GPU is supported. Only generations supported by the selected Mesa revision and confirmed by hardware testing may be listed as compatible.
 
-Do not advertise an all-Adreno package or split GPU-specific variants until each claimed GPU family has evidence. Every future variant record must state:
-- supported GPU IDs/generations;
-- Mesa commit;
-- patch set;
-- Android ABI and KGSL/DRM target;
-- package type;
-- test status and known limitations.
+Every future variant must record supported GPU generations, Mesa commit, patches, NDK revision, Android API, loader version, and test status.
