@@ -13,13 +13,18 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
-| `a6xx-d32s8-narrow-api29` | 29 | `-O3 -fno-plt`; no LTO; Mesa MR 46926 A6xx D32S8 workaround narrowing | Dedicated Adreno 6xx experimental package with explicit driver metadata. |
+| `a6xx-d32s8-narrow-api29` | 29 | `-O3 -fno-plt`; no LTO; Mesa MR 46926 A6xx D32S8 workaround narrowing | Best-tested A6xx profile before render-mode A/B experiments. |
+| `a6xx-profiled-autotune-api29` | 29 | `-O3 -fno-plt`; no LTO; D32S8 narrowing plus A6xx-only `profiled` GMEM/SYSMEM autotuning default | Test adaptive per-render-pass timing selection against the measured SYSMEM preference. |
 
 ## A6xx patch experiment
 
 Branch `experiment/a6xx-d32s8-narrow-api29` combines `performance-api29-no-lto` with Mesa MR 46926's A6xx D32S8 workaround narrowing. The patch retains the A630/A650 LATE_Z hang safeguard when stencil testing is enabled, but removes the unnecessary fallback when stencil testing is disabled.
 
 This path only affects D32S8 depth draws where the fragment shader can discard. It is an experimental A6xx-wide code-path refinement, not a guaranteed FPS boost. Validate rendering correctness, stability, frame pacing, and input response on physical devices before considering it stable.
+
+## A6xx profiled autotune experiment
+
+Branch `experiment/a6xx-profiled-autotune-api29` starts from the tested D32S8-narrow API29 profile and changes only the A6xx default autotune algorithm to `profiled`. Turnip samples GMEM and SYSMEM render-pass timings and adjusts its selection probability based on measured timings. An explicit `TU_AUTOTUNE_ALGO` or drirc setting takes precedence; A7xx and newer remain unchanged. This mode can improve decisions where the bandwidth estimate is inaccurate, but Mesa documents that random sampling can increase FPS variance. Test for longer than a short scene and reject the profile if 1% low, slowmo, or input response regress.
 
 ## Interpretation
 

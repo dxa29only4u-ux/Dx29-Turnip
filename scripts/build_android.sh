@@ -8,7 +8,7 @@ INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -123,7 +123,7 @@ export CXXFLAGS="$CFLAGS"
 
 # Mirror Banners-Turnip's optional performance recipe only in the isolated
 # performance profile. The standard and API34-match profiles retain release flags.
-if [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" ]]; then
   export CFLAGS="$CFLAGS -O3 -fno-plt"
   export CXXFLAGS="$CXXFLAGS -O3 -fno-plt"
 elif [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
@@ -136,7 +136,7 @@ mkdir -p "$ROOT_DIR/work"
 {
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
-  if [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
+  if [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt\n'
     printf 'LDFLAGS additions: none\n'
   elif [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
