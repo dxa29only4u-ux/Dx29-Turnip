@@ -6,6 +6,7 @@ on:
       - experiment/a6xx-profiled-imm-preempt-api29
     paths:
       - .github/workflows/publish-tested-release.yml
+  workflow_dispatch:
 
 permissions:
   actions: write
@@ -19,6 +20,7 @@ jobs:
       - name: Download the exact CI artifact that was tested
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TESTED_RUN_ID: "49165755025"
           TESTED_SHA: "79f881c67d1760f1cdcfc2cf681574555070ee25"
           ARTIFACT_NAME: "dx29-turnip-a6xx-profiled-imm-preempt-api29-cad5ef5553b83009f6e5c805011b653bd72a46db"
@@ -49,12 +51,17 @@ jobs:
           echo "Verified tested package: $ZIP_PATH"
 
           TAG_NAME="v0.1.0-a6xx-profiled-imm-preempt-api29"
-          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if [[ -z "$RELEASE_TOKEN" ]]; then
+            echo "::error::Add repository Actions secret RELEASE_TOKEN with Contents: read/write permission, then re-run this workflow."
+            exit 1
+          fi
+
+          if GH_TOKEN="$RELEASE_TOKEN" gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG_NAME already exists; refusing to create a duplicate."
             exit 0
           fi
 
-          gh release create "$TAG_NAME" \
+          GH_TOKEN="$RELEASE_TOKEN" gh release create "$TAG_NAME" \
             "$ZIP_PATH" "$SHA_PATH" "$INFO_PATH" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$TESTED_SHA" \
