@@ -26,6 +26,7 @@ on:
           - performance-api29-no-lto
           - a6xx-d32s8-narrow-api29
           - a6xx-profiled-autotune-api29
+          - a6xx-profiled-preempt-api29
 
 permissions:
   contents: read
@@ -41,7 +42,7 @@ jobs:
     timeout-minutes: 180
     env:
       MESA_COMMIT: ${{ inputs.mesa_commit || 'cad5ef5553b83009f6e5c805011b653bd72a46db' }}
-      DX29_BUILD_PROFILE: ${{ inputs.build_profile || (github.ref == 'refs/heads/experiment/banners-api34' && 'banners-standard-api34') || (github.ref == 'refs/heads/experiment/perf-thinlto' && 'performance-thinlto') || (github.ref == 'refs/heads/experiment/performance-api29-no-lto' && 'performance-api29-no-lto') || (github.ref == 'refs/heads/experiment/a6xx-d32s8-narrow-api29' && 'a6xx-d32s8-narrow-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-autotune-api29' && 'a6xx-profiled-autotune-api29') || 'baseline-api29' }}
+      DX29_BUILD_PROFILE: ${{ inputs.build_profile || (github.ref == 'refs/heads/experiment/banners-api34' && 'banners-standard-api34') || (github.ref == 'refs/heads/experiment/perf-thinlto' && 'performance-thinlto') || (github.ref == 'refs/heads/experiment/performance-api29-no-lto' && 'performance-api29-no-lto') || (github.ref == 'refs/heads/experiment/a6xx-d32s8-narrow-api29' && 'a6xx-d32s8-narrow-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-autotune-api29' && 'a6xx-profiled-autotune-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-preempt-api29' && 'a6xx-profiled-preempt-api29') || 'baseline-api29' }}
       ANDROID_NDK_VERSION: r29
       ANDROID_MIN_API: "29"
       ANDROID_PLATFORM_SDK_VERSION: "36"
