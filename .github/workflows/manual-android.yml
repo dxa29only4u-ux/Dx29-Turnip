@@ -7,7 +7,7 @@ on:
       - ".github/workflows/manual-android.yml"
       - "scripts/**"
       - "build/**"
-      - "patches/series.txt"
+      - "patches/**"
   workflow_dispatch:
     inputs:
       mesa_commit:
@@ -22,7 +22,8 @@ on:
         options:
           - baseline-api29
           - banners-standard-api34
-          - performance-thinlto\n          - performance-api29-no-lto
+          - performance-thinlto
+          - performance-api29-no-lto
 
 permissions:
   contents: read
