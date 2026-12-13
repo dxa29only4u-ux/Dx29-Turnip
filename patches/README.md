@@ -1,6 +1,8 @@
 # Patch stack
 
-Keep custom patches separate from the Mesa checkout.
+Patches are kept outside the Mesa checkout and applied in the explicit order listed by series.txt.
+
+The current manifest is intentionally empty. The initial build should establish an upstream baseline before adding modifications.
 
 Each patch must include:
 - upstream issue/MR or original author/source;
@@ -10,4 +12,6 @@ Each patch must include:
 - test evidence and known regressions;
 - whether it is stable or experimental.
 
-Do not add speculative register values, GPU IDs, or performance tweaks. Empty patch directories are created as the structure is finalized.
+The apply script uses git apply --check and stops on missing or non-applicable patches. It does not ignore failures or silently skip already-applied patches.
+
+Do not add speculative register values, GPU IDs, or performance tweaks.
