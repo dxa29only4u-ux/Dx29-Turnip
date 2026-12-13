@@ -1,0 +1,2 @@
+# One repository-relative patch path per line, applied in listed order.
+# Keep this file empty until a patch has a source, rationale, and Mesa-base test record.
