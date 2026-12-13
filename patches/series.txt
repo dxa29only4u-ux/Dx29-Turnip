@@ -1,2 +1,3 @@
 # One repository-relative patch path per line, applied in listed order.
 patches/mr46926_d32s8_narrow.py
+patches/a6xx_prefer_sysmem.patch
