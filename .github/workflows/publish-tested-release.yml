@@ -3,6 +3,7 @@ name: Publish Tested A6xx Profiled IMM Pre-release
 on:
   push:
     branches:
+      - main
       - experiment/a6xx-profiled-imm-preempt-api29
     paths:
       - .github/workflows/publish-tested-release.yml
