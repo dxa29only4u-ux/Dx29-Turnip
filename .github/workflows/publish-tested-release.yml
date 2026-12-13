@@ -52,7 +52,7 @@ jobs:
 
           TAG_NAME="v0.1.0-a6xx-profiled-imm-preempt-api29"
           if [[ -z "$RELEASE_TOKEN" ]]; then
-            echo "::error::Add repository Actions secret RELEASE_TOKEN with Contents: read/write permission, then re-run this workflow."
+            echo "::error::Add repository Actions secret RELEASE_TOKEN using a fine-grained PAT with Contents: read/write and Workflows: read/write for this repository, then re-run this workflow."
             exit 1
           fi
 
