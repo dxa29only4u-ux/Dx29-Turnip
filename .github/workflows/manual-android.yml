@@ -29,6 +29,12 @@ jobs:
       - name: Checkout Dx29-Turnip
         uses: actions/checkout@v4
 
+      - name: Check shell script syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+
       - name: Install host dependencies
         run: |
           sudo apt-get update
