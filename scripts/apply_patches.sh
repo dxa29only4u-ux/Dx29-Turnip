@@ -30,13 +30,24 @@ while IFS= read -r PATCH_PATH || [[ -n "$PATCH_PATH" ]]; do
     exit 1
   fi
 
-  if ! git -C "$MESA_DIR" apply --check "$PATCH_FILE"; then
-    echo "ERROR: patch does not apply cleanly: $PATCH_PATH" >&2
-    echo "Already-applied patches are treated as errors; do not ignore this failure." >&2
-    exit 1
-  fi
+  case "$PATCH_FILE" in
+    *.patch)
+      if ! git -C "$MESA_DIR" apply --check "$PATCH_FILE"; then
+        echo "ERROR: patch does not apply cleanly: $PATCH_PATH" >&2
+        echo "Already-applied patches are treated as errors; do not ignore this failure." >&2
+        exit 1
+      fi
+      git -C "$MESA_DIR" apply "$PATCH_FILE"
+      ;;
+    *.py)
+      (cd "$MESA_DIR" && python3 "$PATCH_FILE")
+      ;;
+    *)
+      echo "ERROR: unsupported patch type: $PATCH_PATH (expected .patch or .py)" >&2
+      exit 1
+      ;;
+  esac
 
-  git -C "$MESA_DIR" apply "$PATCH_FILE"
   printf '%s\n' "$PATCH_PATH" | tee -a "$APPLIED_LOG"
 done < "$PATCH_SERIES"
 

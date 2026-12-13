@@ -11,9 +11,13 @@ The first-pass pipeline is implemented as separate scripts:
 
 The NDK r29 compatibility adjustments are not GPU tuning patches. Each applied edit is logged in the build metadata. The upstream patch manifest remains empty.
 
+## Build profiles
+
+The workflow supports three controlled profiles: `baseline-api29`, `banners-standard-api34`, and `performance-thinlto`. See [Build profiles](../docs/BUILD-PROFILES.md) for the differences. The experimental branches select their matching profiles automatically; the default branch retains the baseline.
+
 ## Manual CI
 
-Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically. It checks shell and Python syntax before starting the build.
+Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA plus a build profile. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release. It checks shell and Python syntax before starting the build.
 
 ## Local build outline
 

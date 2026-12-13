@@ -7,8 +7,18 @@ INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 DIST_DIR="$ROOT_DIR/dist"
 ANDROID_MIN_API="${ANDROID_MIN_API:-29}"
 ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
-ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-29}"
 ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
+DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
+
+case "$DX29_BUILD_PROFILE" in
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29) PROFILE_COMPILE_API=29 ;;
+  banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
+  *)
+    echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
+    exit 2
+    ;;
+esac
+ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-$PROFILE_COMPILE_API}"
 
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
 if [[ -n "$DX29_INSTALL_DIR" ]]; then INSTALL_DIR="$DX29_INSTALL_DIR"; fi
@@ -33,15 +43,35 @@ fi
 
 MESA_VERSION="$(head -n 1 "$MESA_DIR/VERSION" 2>/dev/null || echo unknown)"
 SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
-ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64.zip"
+ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
-export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION"
-export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip driver from Mesa commit $SHORT_COMMIT. CI build; device validation pending."
+export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
+if [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Profiled IMM + Preemption API29)"
+  export DX29_META_DESCRIPTION="Experimental A6xx-only profile: Mesa MR 46926 D32S8 narrowing, profiled-immediate GMEM/SYSMEM autotuning, and adaptive preemption-latency mitigation. Each render pass is profiled for its first few instances before the chosen mode is retained. Explicit app/drirc autotune selection takes precedence. Compiler API 29, -O3 and -fno-plt without LTO. Physical-device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Profiled Autotune + Preemption API29)"
+  export DX29_META_DESCRIPTION="Experimental A6xx-only profile: Mesa MR 46926 D32S8 narrowing, profiled GMEM/SYSMEM autotuning, and adaptive preemption-latency mitigation. The preemption flag is enabled only when no explicit TU_AUTOTUNE_FLAGS value is supplied and is masked when the GPU lacks required counter support. Explicit app/loader settings take precedence. Compiler API 29, -O3 and -fno-plt without LTO. Physical-device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Profiled Autotune API29)"
+  export DX29_META_DESCRIPTION="Experimental A6xx-only Turnip profile: keeps Mesa MR 46926 D32S8 narrowing and uses the profiled GMEM/SYSMEM autotuner by default on Adreno 6xx. Explicit TU_AUTOTUNE_ALGO or drirc selections take precedence; A7xx+ behavior is unchanged. Compiler API 29, -O3 and -fno-plt without LTO. Profiled mode can increase FPS variance; physical-device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx D32S8 Narrow API29)"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx Turnip profile: Mesa MR 46926 narrows the D32S8 LATE_Z workaround to draws with stencil testing enabled. Compiler API 29, -O3 and -fno-plt without LTO. A630/A650 safety workaround retained; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" ]]; then
+  export DX29_META_DESCRIPTION="Experimental Android ARM64 KGSL Turnip performance profile: compiler API 29, -O3 and -fno-plt without LTO. Mesa commit $SHORT_COMMIT; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+  export DX29_META_DESCRIPTION="Experimental Android ARM64 KGSL Turnip performance profile: -O3, -fno-plt and ThinLTO. Mesa commit $SHORT_COMMIT; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "banners-standard-api34" ]]; then
+  export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip build matching the Banners Standard compiler target API 34; no ThinLTO flags. Mesa commit $SHORT_COMMIT; device validation pending."
+else
+  export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip baseline build using compiler target API 29. Mesa commit $SHORT_COMMIT; device validation pending."
+fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
 export DX29_MESA_SOURCE="$MESA_DIR"
@@ -97,6 +127,7 @@ PATCH_MANIFEST_SHA256="$(sha256sum "$ROOT_DIR/patches/series.txt" | awk '{print 
 {
   cat <<EOF
 Project: Dx29-Turnip
+Build profile: $DX29_BUILD_PROFILE
 Mesa repository: https://gitlab.freedesktop.org/mesa/mesa
 Mesa version: $MESA_VERSION
 Mesa commit: $ACTUAL_COMMIT
@@ -106,6 +137,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
