@@ -1,10 +1,27 @@
 # Build scripts
 
-Planned scripts:
-- `fetch_mesa.sh` — clone/fetch Mesa and checkout a pinned commit.
-- `apply_patches.sh` — apply the declared patch manifest; fail on missing or already-applied patches.
-- `build_android.sh` — configure and compile the Android Bionic Turnip target.
-- `package_adrenotools.sh` — assemble the AdrenoTools-compatible ZIP.
-- `validate_artifact.sh` — verify ABI, shared libraries, metadata, ZIP layout, and checksums.
+The first-pass pipeline is implemented as separate scripts:
 
-Scripts will be added only after the toolchain and initial target are pinned. Do not use a floating upstream branch for release builds. Build outputs belong in ignored `dist/` and must not be committed.
+- fetch_mesa.sh — requires MESA_COMMIT to be a full 40-character SHA and checks out exactly that commit.
+- apply_patches.sh — applies paths in patches/series.txt in order; missing or conflicting patches stop the build.
+- build_android.sh — prepares Android NDK r29 if needed, creates a Meson Android/AArch64 cross file, and compiles Turnip for KGSL.
+- package_adrenotools.sh — creates a ZIP containing libvulkan_freedreno.so and meta.json at the ZIP root, plus external build-info and SHA-256 files.
+- validate_artifact.sh — checks ZIP integrity, metadata fields, ELF64/AArch64 architecture, and SHA-256.
+
+## Manual CI
+
+Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically.
+
+## Local build outline
+
+On a Linux x86_64 host with Git, curl, unzip, zip, binutils, Flex, Bison, glslang tools, Python 3, Meson, and Ninja installed:
+
+Set MESA_COMMIT to the full 40-character Mesa commit SHA, then run these commands:
+
+    bash scripts/fetch_mesa.sh
+    bash scripts/apply_patches.sh
+    bash scripts/build_android.sh
+    bash scripts/package_adrenotools.sh
+    bash scripts/validate_artifact.sh
+
+The build uses Android NDK r29, Android API 28, and platform SDK 36 by default. These are the initial settings and have not yet been validated by a completed CI build. Build outputs are written under ignored work/ and dist/ directories.
