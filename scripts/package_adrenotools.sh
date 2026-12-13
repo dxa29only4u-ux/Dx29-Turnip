@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -51,7 +51,10 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
-if [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Profiled IMM + Preemption API29)"
+  export DX29_META_DESCRIPTION="Experimental A6xx-only profile: Mesa MR 46926 D32S8 narrowing, profiled-immediate GMEM/SYSMEM autotuning, and adaptive preemption-latency mitigation. Each render pass is profiled for its first few instances before the chosen mode is retained. Explicit app/drirc autotune selection takes precedence. Compiler API 29, -O3 and -fno-plt without LTO. Physical-device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Profiled Autotune + Preemption API29)"
   export DX29_META_DESCRIPTION="Experimental A6xx-only profile: Mesa MR 46926 D32S8 narrowing, profiled GMEM/SYSMEM autotuning, and adaptive preemption-latency mitigation. The preemption flag is enabled only when no explicit TU_AUTOTUNE_FLAGS value is supplied and is masked when the GPU lacks required counter support. Explicit app/loader settings take precedence. Compiler API 29, -O3 and -fno-plt without LTO. Physical-device validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" ]]; then
@@ -134,7 +137,7 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" ]] && echo "-O3 -fno-plt" || echo "none")
 Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
