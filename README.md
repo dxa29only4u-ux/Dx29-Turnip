@@ -1,43 +1,51 @@
-# Dx29 Turnip — Game Launcher
+# Dx29-Turnip
 
-An Android game launcher for **Naruto Shippuden: Ultimate Ninja Storm 4 — PC native Android port**.
+Custom **Mesa Turnip Vulkan driver** build project for Qualcomm Adreno GPUs.
 
-> **Setup only:** this repository is being structured first. No APK build, release build, or CI build is being run yet.
+This repository is being restructured around the driver-build model used by projects such as [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip): upstream Mesa source, a controlled patch stack, reproducible Android/AdrenoTools packaging, and eventually automated releases.
 
-## Purpose
-Dx29 Turnip is a game launcher, not a GPU driver package or system driver installer. It will provide:
-- Game installation detection and launch entry point.
-- Device capability information (Android version, ABI, memory, and graphics capabilities where queryable).
-- User-selectable launcher profiles.
-- Game-specific settings only after the port's supported configuration interface is verified.
-- Diagnostics to help investigate launch failures and performance inconsistencies.
+> **Repository setup only. No driver compilation or APK build is being run at this stage.**
 
-## Compatibility approach
-- Keep the launcher generic across Android devices; do not hardcode one SoC or GPU.
-- Detect capabilities at runtime and show unsupported options as unavailable.
-- Do not claim to overclock the CPU/GPU, change kernel scheduling, replace system drivers, or guarantee FPS gains.
-- Do not modify game assets or private game data.
+## Project goals
+- Build Android **Bionic** Turnip Vulkan driver libraries for supported Qualcomm Adreno GPUs.
+- Package output in a format compatible with AdrenoTools-based driver loaders.
+- Keep upstream Mesa as the source of truth and track the exact Mesa commit used for every build.
+- Maintain custom patches separately, with source references and compatibility notes.
+- Make builds reproducible and publish artifacts only after validation.
+
+## Scope
+- Target: Qualcomm Adreno GPU family; actual support depends on upstream Mesa and validated patches.
+- Initial output target: Android / AdrenoTools ZIP.
+- No system-wide driver replacement, kernel modification, root-only installation, or device-specific overclocking.
+- No claim that every Adreno generation or Android device is supported.
 
 ## Repository layout
-- `app/` — Android launcher application.
-- `config/profiles/` — profile definitions and schema notes.
-- `docs/` — architecture, target-port integration, and roadmap.
-- `scripts/` — developer utilities (build automation intentionally deferred).
+- `patches/` — reviewed patch stack, grouped by purpose/generation.
+- `scripts/` — source checkout, patch application, build, validation, and packaging scripts.
+- `build/` — build configuration and environment notes.
+- `variants/` — supported driver variants and GPU compatibility matrix.
+- `.github/workflows/` — CI/release automation, to be added after the build recipe is validated.
+- `docs/` — architecture, build process, compatibility, and release policy.
 
 ## Current status
-- [x] Android Gradle project scaffold.
-- [x] Launcher UI shell and local profile storage.
-- [x] Scope, architecture, and roadmap documented.
-- [x] Build workflow deferred/absent.
-- [ ] Confirm target game's exact Android package name.
-- [ ] Confirm launch activity and launch requirements.
-- [ ] Implement real installed-game detection and launch.
-- [ ] Verify which game configuration options the port actually supports.
-- [ ] Add diagnostics and cross-device testing.
-- [ ] Add reproducible build workflow after setup approval.
-
-## Important
-The game package name and launch contract have not yet been verified. Until then, the launch control remains a placeholder and no package name is guessed.
+- [x] Repository re-scoped from Android launcher scaffold to Mesa Turnip driver project.
+- [x] Android application/Gradle scaffold removed.
+- [x] Driver repository structure and development policy documented.
+- [ ] Select and pin an upstream Mesa baseline.
+- [ ] Define initial target GPU families and build variant.
+- [ ] Implement Android cross-build environment and build scripts.
+- [ ] Add patch validation and reproducible packaging.
+- [ ] Add manual CI build after local build recipe is reviewed.
+- [ ] Validate ZIP loading and Vulkan functionality on supported devices.
 
 ## Build policy
-Do not trigger or add automated builds during repository setup. Build configuration and APK generation will be introduced only when explicitly requested.
+No workflow currently compiles the driver. Do not treat this setup commit as a driver release. A release must include the Mesa commit, applied patch list, build environment, target ABI, and test status.
+
+## Upstream
+- [Mesa / Turnip documentation](https://docs.mesa3d.org/drivers/freedreno.html)
+- [Mesa source](https://gitlab.freedesktop.org/mesa/mesa)
+- [AdrenoTools](https://github.com/bylaws/AdrenoToolsDrivers)
+- [Reference build layout](https://github.com/The412Banner/Banners-Turnip)
+
+## Licensing
+Mesa/Turnip is distributed under its upstream license terms. Any copied or modified source/patches must retain their original copyright and license notices. Review upstream and third-party licenses before redistributing binaries.
