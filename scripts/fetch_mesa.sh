@@ -13,8 +13,8 @@ if [[ -z "$MESA_COMMIT" ]]; then
   exit 2
 fi
 
-if ! [[ "$MESA_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]; then
-  echo "ERROR: MESA_COMMIT must be a full 40-character hexadecimal SHA." >&2
+if ! [[ "$MESA_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "ERROR: MESA_COMMIT must be a full 40-character lowercase hexadecimal SHA." >&2
   exit 2
 fi
 
@@ -23,17 +23,18 @@ mkdir -p "$(dirname "$MESA_DIR")"
 if [[ ! -d "$MESA_DIR/.git" ]]; then
   git init "$MESA_DIR"
   git -C "$MESA_DIR" remote add origin "$MESA_REPO"
+else
+  git -C "$MESA_DIR" remote set-url origin "$MESA_REPO"
 fi
 
 git -C "$MESA_DIR" fetch --no-tags --depth=1 origin "$MESA_COMMIT"
-git -C "$MESA_DIR" checkout --detach FETCH_HEAD
+git -C "$MESA_DIR" reset --hard FETCH_HEAD
+git -C "$MESA_DIR" clean -fdx
 
 ACTUAL_COMMIT="$(git -C "$MESA_DIR" rev-parse HEAD)"
-EXPECTED_COMMIT="$(printf '%s' "$MESA_COMMIT" | tr 'A-F' 'a-f')"
-
-if [[ "$ACTUAL_COMMIT" != "$EXPECTED_COMMIT" ]]; then
+if [[ "$ACTUAL_COMMIT" != "$MESA_COMMIT" ]]; then
   echo "ERROR: fetched commit does not match requested SHA." >&2
-  echo "Expected: $EXPECTED_COMMIT" >&2
+  echo "Expected: $MESA_COMMIT" >&2
   echo "Actual:   $ACTUAL_COMMIT" >&2
   exit 1
 fi
