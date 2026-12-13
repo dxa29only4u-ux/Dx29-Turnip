@@ -131,7 +131,7 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-prefer-sysmem-api29" ]] && echo "-O3 -fno-plt" || echo "none")
 Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
