@@ -22,3 +22,11 @@ The Android package metadata minimum API remains 29 for every profile. The compi
 ## CI
 
 The workflow supports all three profiles via **Actions → Manual Android Turnip Build → Run workflow**. Pushes to `main` build the baseline profile; the two `experiment/*` branches select their named profile automatically.
+## CI result
+
+- Workflow: [successful CI run](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49154267618).
+- Artifact: `dx29-turnip-performance-thinlto-cad5ef5553b83009f6e5c805011b653bd72a46db`.
+- Driver ZIP: `Dx29-Turnip-performance-thinlto.zip`.
+- ZIP SHA-256: `c516e6762a67ea719fcae787bfc90227312d3349dc80649769e33700adf72e14`.
+- CI completed compilation, AdrenoTools packaging, static ZIP/metadata/ELF validation, and artifact upload.
+- Physical-device loading, Vulkan runtime checks, game performance, stability, and rendering correctness remain unverified. Do not label this profile stable until those tests pass.
