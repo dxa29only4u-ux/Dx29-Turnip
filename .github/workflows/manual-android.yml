@@ -2,7 +2,7 @@ name: Manual Android Turnip Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "experiment/**"]
     paths:
       - ".github/workflows/manual-android.yml"
       - "scripts/**"
@@ -14,12 +14,21 @@ on:
         description: "Full 40-character Mesa Git commit SHA to build"
         required: true
         type: string
+      build_profile:
+        description: "Controlled compiler/build profile"
+        required: true
+        type: choice
+        default: baseline-api29
+        options:
+          - baseline-api29
+          - banners-standard-api34
+          - performance-thinlto
 
 permissions:
   contents: read
 
 concurrency:
-  group: dx29-turnip-manual-build
+  group: dx29-turnip-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,8 +38,8 @@ jobs:
     timeout-minutes: 180
     env:
       MESA_COMMIT: ${{ inputs.mesa_commit || 'cad5ef5553b83009f6e5c805011b653bd72a46db' }}
+      DX29_BUILD_PROFILE: ${{ inputs.build_profile || (github.ref == 'refs/heads/experiment/banners-api34' && 'banners-standard-api34') || (github.ref == 'refs/heads/experiment/perf-thinlto' && 'performance-thinlto') || 'baseline-api29' }}
       ANDROID_NDK_VERSION: r29
-      ANDROID_COMPILE_API: "29"
       ANDROID_MIN_API: "29"
       ANDROID_PLATFORM_SDK_VERSION: "36"
     steps:
@@ -76,7 +85,7 @@ jobs:
       - name: Upload build artifact (no release)
         uses: actions/upload-artifact@v6
         with:
-          name: dx29-turnip-android-arm64-${{ env.MESA_COMMIT }}
+          name: dx29-turnip-${{ env.DX29_BUILD_PROFILE }}-${{ env.MESA_COMMIT }}
           path: |
             dist/*.zip
             dist/*.sha256
