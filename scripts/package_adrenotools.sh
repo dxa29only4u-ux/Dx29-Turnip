@@ -113,6 +113,12 @@ Build status: compiled; device runtime validation pending
 Patch entries:
 EOF
   sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "$ROOT_DIR/patches/series.txt" | sed 's/^/  /'
+  printf '\nNDK compatibility preparation:\n'
+  if [[ -f "$(dirname "$MESA_DIR")/ndk-r29-compat.log" ]]; then
+    sed 's/^/  /' "$(dirname "$MESA_DIR")/ndk-r29-compat.log"
+  else
+    printf '  No compatibility log found.\n'
+  fi
 } > "$DIST_DIR/$ZIP_NAME.build-info.txt"
 
 (
