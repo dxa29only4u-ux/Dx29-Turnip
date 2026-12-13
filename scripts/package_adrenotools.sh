@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-prefer-sysmem-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -51,7 +51,10 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
-if [[ "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "a6xx-prefer-sysmem-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx Prefer SYSMEM API29)"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx render-mode A/B profile: forces SYSMEM for A6xx while keeping the default GMEM/SYSMEM autotuner on A7xx and newer. Includes Mesa MR 46926 D32S8 workaround narrowing. Compiler API 29, -O3 and -fno-plt without LTO; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx D32S8 Narrow API29)"
   export DX29_META_DESCRIPTION="Experimental Adreno 6xx Turnip profile: Mesa MR 46926 narrows the D32S8 LATE_Z workaround to draws with stencil testing enabled. Compiler API 29, -O3 and -fno-plt without LTO. A630/A650 safety workaround retained; device validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" ]]; then
