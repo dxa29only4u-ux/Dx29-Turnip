@@ -9,24 +9,23 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `baseline-api29` | 29 | None beyond the repository's existing release build | Preserve the original Dx29 baseline. |
 | `banners-standard-api34` | 34 | None beyond the repository's existing release build | Isolate the compiler target API difference observed against Banners Standard. |
 | `performance-thinlto` | 34 | `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Separate performance experiment based on Banners-Turnip's published performance build recipe. |
+| `performance-api29-no-lto` | 29 | `-O3 -fno-plt`; no LTO | Keep the API29 target while isolating the compiler optimization flags. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
+## A6xx patch experiment
+
+Branch `experiment/a6xx-d32s8-narrow-api29` combines `performance-api29-no-lto` with Mesa MR 46926's A6xx D32S8 workaround narrowing. The patch retains the A630/A650 LATE_Z hang safeguard when stencil testing is enabled, but removes the unnecessary fallback when stencil testing is disabled.
+
+This path only affects D32S8 depth draws where the fragment shader can discard. It is an experimental A6xx-wide code-path refinement, not a guaranteed FPS boost. Validate rendering correctness, stability, frame pacing, and input response on physical devices before considering it stable.
+
 ## Interpretation
 
-- `banners-standard-api34` is a controlled target-API comparison, not a byte-for-byte reproduction of Banners Standard. It does not import Banners' GPU-specific patch stack.
-- `performance-thinlto` keeps the same API 34 target as the comparison profile and adds only the ThinLTO / `-fno-plt` performance flags.
-- Neither profile is declared faster or stable until it is tested on physical hardware.
-- Do not overwrite the baseline package. Keep each ZIP and its SHA-256 sidecar as a separate test candidate.
+- `banners-standard-api34` is a controlled target-API comparison, not a byte-for-byte reproduction of Banners Standard.
+- `performance-thinlto` keeps the API 34 target and adds ThinLTO / `-fno-plt` performance flags.
+- `performance-api29-no-lto` preserves API29 while adding `-O3 -fno-plt`.
+- Keep every ZIP and SHA-256 sidecar as a separate test candidate. Do not overwrite the baseline package.
 
 ## CI
 
-The workflow supports all three profiles via **Actions → Manual Android Turnip Build → Run workflow**. Pushes to `main` build the baseline profile; the two `experiment/*` branches select their named profile automatically.
-## CI result
-
-- Workflow: [successful CI run](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49154263232).
-- Artifact: `dx29-turnip-banners-standard-api34-cad5ef5553b83009f6e5c805011b653bd72a46db`.
-- Driver ZIP: `Dx29-Turnip-banners-standard-api34.zip`.
-- ZIP SHA-256: `b8961b1ca7766ad47b9d8c0b854e150e9883ec8ee05430141ffc1653b260906e`.
-- CI completed compilation, AdrenoTools packaging, static ZIP/metadata/ELF validation, and artifact upload.
-- Physical-device loading, Vulkan runtime checks, game performance, stability, and rendering correctness remain unverified. Do not label this profile stable until those tests pass.
+Pushes to `main` build the baseline profile. The experiment branches select their named profiles automatically; `experiment/a6xx-d32s8-narrow-api29` selects `performance-api29-no-lto` and includes the A6xx patch above.
