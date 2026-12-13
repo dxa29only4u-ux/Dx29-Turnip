@@ -4,13 +4,16 @@ The first-pass pipeline is implemented as separate scripts:
 
 - fetch_mesa.sh — requires MESA_COMMIT to be a full 40-character SHA and checks out exactly that commit.
 - apply_patches.sh — applies paths in patches/series.txt in order; missing or conflicting patches stop the build.
+- prepare_mesa_android.py — applies and records narrow NDK r29 compatibility source adjustments used in the reference Android build recipe.
 - build_android.sh — prepares Android NDK r29 if needed, creates a Meson Android/AArch64 cross file, and compiles Turnip for KGSL.
 - package_adrenotools.sh — creates a ZIP containing libvulkan_freedreno.so and meta.json at the ZIP root, plus external build-info and SHA-256 files.
 - validate_artifact.sh — checks ZIP integrity, metadata fields, ELF64/AArch64 architecture, and SHA-256.
 
+The NDK r29 compatibility adjustments are not GPU tuning patches. Each applied edit is logged in the build metadata. The upstream patch manifest remains empty.
+
 ## Manual CI
 
-Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically. It checks shell syntax before starting the build.
+Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically. It checks shell and Python syntax before starting the build.
 
 ## Local build outline
 
