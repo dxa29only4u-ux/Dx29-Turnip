@@ -1,33 +1,40 @@
-# Architecture
+# Driver Build Architecture
 
-## Product definition
-Dx29 Turnip is an Android **game launcher** for the NUNS 4 PC native Android port. It is not a custom GPU driver, driver installer, or system optimizer.
+## Build pipeline (planned)
+1. Resolve an explicitly pinned Mesa Git commit.
+2. Prepare the Android NDK/LLVM and Meson build environment.
+3. Configure Mesa for the Freedreno/Turnip Vulkan driver and Android Bionic.
+4. Apply only patches listed in the repository's patch manifest.
+5. Compile the driver for the selected Android ABI/target.
+6. Validate expected shared libraries and Vulkan driver metadata.
+7. Package the Android driver files into an AdrenoTools-compatible ZIP.
+8. Publish artifacts with build metadata and test notes.
 
-## Planned launch flow
-1. Start the launcher and load saved preferences.
-2. Inspect Android/device capabilities using public Android APIs.
-3. Check whether the target game package is installed.
-4. Resolve the launch activity using PackageManager.
-5. Show a clear state: ready, not installed, or integration not configured.
-6. Launch the game through its supported Android activity intent.
-7. Record launcher-side diagnostics without collecting private game data.
+## Source-of-truth rules
+- Mesa upstream is the base; never build from an unrecorded moving checkout in a release.
+- Every build records Mesa commit SHA, toolchain versions, patch IDs, target ABI, and build options.
+- Patches are isolated from upstream source and must include provenance and rationale.
+- Never silently apply experimental GPU register/configuration changes to stable variants.
 
-## Planned modules
-- `app/ui/`: launcher screens and settings.
-- `app/game/`: package detection and launch intent resolution.
-- `app/device/`: device capability reporting.
-- `app/profiles/`: profile model, validation, and persistence.
-- `app/diagnostics/`: opt-in local diagnostic reports.
+## Planned directories
+- `patches/common/`: fixes applicable across supported targets.
+- `patches/adreno6xx/`, `patches/adreno7xx/`, `patches/adreno8xx/`: generation-specific patches, only when justified.
+- `scripts/`: source, patch, build, package, and validation scripts.
+- `build/`: pinned toolchain versions and build configuration.
+- `variants/`: target matrix and variant policy.
+- `dist/`: generated ZIPs; build outputs should not be committed.
 
-The current project may keep these responsibilities in a small number of files until implementation grows; this is the target separation, not a claim that all modules already exist.
+## Android packaging
+The initial deliverable is a Bionic Android Vulkan driver package for compatible AdrenoTools loaders. This is distinct from:
+- a glibc Linux ICD (different C library/runtime),
+- a Wayland-specific driver package (different WSI and loader integration),
+- a system/vendor driver replacement.
 
-## Game integration requirements
-The exact Android package name, launch activity, and any external configuration interface must be verified from the actual game build or reliable documentation. Do not guess identifiers or inject unsupported launch arguments.
+Do not mix these outputs in one ZIP. Add separate targets only when there is a concrete user and tested runtime.
 
-## Design rules
-- Do not hardcode a particular SoC, GPU, or Android vendor.
-- Detect device capabilities at runtime and treat unknown values safely.
-- Only expose settings whose effects are supported by the target game.
-- Keep launcher preferences reversible and local.
-- Do not edit system driver files, kernel parameters, or game assets.
-- Do not promise specific FPS improvements.
+## Safety and compatibility
+- Never hardcode one phone model or SoC as the only target.
+- GPU generation support must be verified, not inferred from a Snapdragon marketing name alone.
+- Keep experimental patches in clearly marked experimental variants.
+- Do not advertise performance gains without repeatable benchmarks.
+- A successful compile does not prove the driver works; runtime Vulkan tests are required.
