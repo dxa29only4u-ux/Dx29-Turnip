@@ -1,30 +1,45 @@
 # Driver Build Architecture
 
-## Build pipeline (planned)
-1. Resolve an explicitly pinned Mesa Git commit.
-2. Prepare the Android NDK/LLVM and Meson build environment.
-3. Configure Mesa for the Freedreno/Turnip Vulkan driver and Android Bionic.
-4. Apply only patches listed in the repository's patch manifest.
-5. Compile the driver for the selected Android ABI/target.
-6. Validate expected shared libraries and Vulkan driver metadata.
-7. Package the Android driver files into an AdrenoTools-compatible ZIP.
-8. Publish artifacts with build metadata and test notes.
+## Initial build target
+- Runtime: Android Bionic.
+- ABI: AArch64 (arm64-v8a).
+- Kernel interface: KGSL.
+- Android minimum API: 28.
+- Platform SDK level: 36.
+- NDK: r29.
+- Driver: Mesa Freedreno/Turnip Vulkan driver.
+- Package: AdrenoTools ZIP containing libvulkan_freedreno.so and meta.json at the ZIP root.
+
+These are the first pipeline settings, not a claim of tested device compatibility. The build starts with upstream Mesa and an empty patch series.
+
+## Build pipeline
+1. Require a full 40-character Mesa Git commit SHA from the manual workflow.
+2. Fetch exactly that commit from the Mesa upstream repository.
+3. Apply only patches listed in patches/series.txt; fail if any patch is missing or does not apply cleanly.
+4. Cross-compile with Android NDK/LLVM and Meson for Android Bionic / AArch64 / KGSL.
+5. Install and check for libvulkan_freedreno.so.
+6. Generate AdrenoTools meta.json and package the driver at the ZIP root.
+7. Validate ZIP integrity, metadata, ELF64/AArch64 architecture, and SHA-256.
+8. Upload a CI artifact. Release publication is intentionally not automated yet.
 
 ## Source-of-truth rules
-- Mesa upstream is the base; never build from an unrecorded moving checkout in a release.
-- Every build records Mesa commit SHA, toolchain versions, patch IDs, target ABI, and build options.
-- Patches are isolated from upstream source and must include provenance and rationale.
-- Never silently apply experimental GPU register/configuration changes to stable variants.
+- Mesa upstream is the base; release builds must never use an unrecorded moving checkout.
+- Every build records Mesa commit SHA, tool versions, target ABI, Android API, and patch list.
+- Patches remain separate from the Mesa checkout and include provenance and rationale.
+- The patch script is strict: missing, already-applied, or conflicting patches stop the build.
+- Never silently apply experimental GPU register/configuration changes to a stable variant.
 
-## Planned directories
-- `patches/common/`: fixes applicable across supported targets.
-- `patches/adreno6xx/`, `patches/adreno7xx/`, `patches/adreno8xx/`: generation-specific patches, only when justified.
-- `scripts/`: source, patch, build, package, and validation scripts.
-- `build/`: pinned toolchain versions and build configuration.
-- `variants/`: target matrix and variant policy.
-- `dist/`: generated ZIPs; build outputs should not be committed.
+## Build files
+- patches/series.txt: ordered patch manifest; currently empty.
+- scripts/fetch_mesa.sh: exact commit checkout.
+- scripts/apply_patches.sh: strict patch application.
+- scripts/build_android.sh: NDK cross-file generation, Meson configuration, compilation, and install.
+- scripts/package_adrenotools.sh: ZIP and metadata generation.
+- scripts/validate_artifact.sh: package, metadata, ELF, and checksum checks.
+- .github/workflows/manual-android.yml: manual workflow requiring the Mesa commit SHA.
+- dist/: generated ZIPs and build metadata; ignored by Git.
 
-## Android packaging
+## Android packaging distinction
 The initial deliverable is a Bionic Android Vulkan driver package for compatible AdrenoTools loaders. This is distinct from:
 - a glibc Linux ICD (different C library/runtime),
 - a Wayland-specific driver package (different WSI and loader integration),
@@ -32,9 +47,9 @@ The initial deliverable is a Bionic Android Vulkan driver package for compatible
 
 Do not mix these outputs in one ZIP. Add separate targets only when there is a concrete user and tested runtime.
 
-## Safety and compatibility
+## Compatibility policy
 - Never hardcode one phone model or SoC as the only target.
 - GPU generation support must be verified, not inferred from a Snapdragon marketing name alone.
-- Keep experimental patches in clearly marked experimental variants.
+- The initial build does not add GPU-specific IDs, magic registers, or overclocking.
 - Do not advertise performance gains without repeatable benchmarks.
 - A successful compile does not prove the driver works; runtime Vulkan tests are required.
