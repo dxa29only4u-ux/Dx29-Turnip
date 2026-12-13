@@ -29,11 +29,12 @@ jobs:
       - name: Checkout Dx29-Turnip
         uses: actions/checkout@v4
 
-      - name: Check shell script syntax
+      - name: Check script syntax
         run: |
           for script in scripts/*.sh; do
             bash -n "$script"
           done
+          python3 -m py_compile scripts/prepare_mesa_android.py
 
       - name: Install host dependencies
         run: |
