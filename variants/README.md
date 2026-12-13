@@ -1,13 +1,20 @@
 # Driver variants
 
-The first variant should be a conservative Android/AdrenoTools build using upstream-supported Adreno targets.
+## Initial variant: android-arm64-kgsl
 
-GPU-specific or experimental variants must be introduced only when a patch is required and has test evidence. Do not advertise an all-GPU package until each included GPU family is validated.
+- Runtime: Android Bionic.
+- ABI: AArch64 / arm64-v8a.
+- Kernel interface: KGSL.
+- Patch stack: upstream only; patches/series.txt is empty.
+- Packaging: AdrenoTools ZIP.
+- Status: build pipeline scaffold only; compile and device compatibility are not yet verified.
 
-Each variant record should state:
+The build does not hardcode one phone model, Snapdragon SoC, GPU ID, or vendor-specific register configuration. Hardware support must be established from upstream Mesa support and real-device testing.
+
+Do not advertise an all-Adreno package or split GPU-specific variants until each claimed GPU family has evidence. Every future variant record must state:
 - supported GPU IDs/generations;
 - Mesa commit;
 - patch set;
-- Android ABI;
+- Android ABI and KGSL/DRM target;
 - package type;
 - test status and known limitations.
