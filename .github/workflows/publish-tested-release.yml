@@ -58,7 +58,18 @@ jobs:
 
           TAG_NAME="v0.1.0-a6xx-profiled-imm-preempt-api29"
           if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG_NAME already exists; refusing to create a duplicate."
+            echo "Release $TAG_NAME exists; replacing its assets with shorter filenames."
+            gh release delete-asset "$TAG_NAME" "$(basename "$ZIP_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
+            gh release delete-asset "$TAG_NAME" "$(basename "$SHA_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
+            gh release delete-asset "$TAG_NAME" "$(basename "$INFO_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
+            SHORT_ZIP="Dx29-Turnip v0.1.0.zip"
+            SHORT_SHA="$SHORT_ZIP.sha256"
+            SHORT_INFO="$SHORT_ZIP.build-info.txt"
+            cp "$ZIP_PATH" "$SHORT_ZIP"
+            cp "$INFO_PATH" "$SHORT_INFO"
+            sha256sum "$SHORT_ZIP" > "$SHORT_SHA"
+            gh release upload "$TAG_NAME" "$SHORT_ZIP" "$SHORT_SHA" "$SHORT_INFO" --repo "$GITHUB_REPOSITORY"
+            echo "Updated release assets with short filenames."
             exit 0
           fi
 
