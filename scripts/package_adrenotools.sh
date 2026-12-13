@@ -5,13 +5,11 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MESA_DIR="$ROOT_DIR/work/mesa"
 INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 DIST_DIR="$ROOT_DIR/dist"
-ANDROID_API="$ANDROID_API"
-ANDROID_NDK_VERSION="$ANDROID_NDK_VERSION"
-ANDROID_PLATFORM_SDK_VERSION="$ANDROID_PLATFORM_SDK_VERSION"
+ANDROID_MIN_API="${ANDROID_MIN_API:-28}"
+ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
+ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-34}"
+ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 
-if [[ -z "$ANDROID_API" ]]; then ANDROID_API="28"; fi
-if [[ -z "$ANDROID_NDK_VERSION" ]]; then ANDROID_NDK_VERSION="r29"; fi
-if [[ -z "$ANDROID_PLATFORM_SDK_VERSION" ]]; then ANDROID_PLATFORM_SDK_VERSION="36"; fi
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
 if [[ -n "$DX29_INSTALL_DIR" ]]; then INSTALL_DIR="$DX29_INSTALL_DIR"; fi
 if [[ -n "$DX29_DIST_DIR" ]]; then DIST_DIR="$DX29_DIST_DIR"; fi
@@ -22,8 +20,8 @@ if [[ ! -s "$DRIVER" ]]; then
   exit 2
 fi
 
-if [[ -z "$MESA_COMMIT" ]]; then
-  echo "ERROR: MESA_COMMIT is required." >&2
+if [[ -z "$MESA_COMMIT" || ! "$MESA_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "ERROR: MESA_COMMIT must be the exact 40-character Mesa SHA." >&2
   exit 2
 fi
 
@@ -43,9 +41,9 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION"
-export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip driver from Mesa commit $SHORT_COMMIT. CI-checked only; device validation pending."
+export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip driver from Mesa commit $SHORT_COMMIT. CI build; device validation pending."
 export DX29_META_AUTHOR="dxa29only4u"
-export DX29_META_MIN_API="$ANDROID_API"
+export DX29_META_MIN_API="$ANDROID_MIN_API"
 export DX29_MESA_SOURCE="$MESA_DIR"
 
 python3 - "$STAGE_DIR/meta.json" <<'PY'
@@ -105,7 +103,8 @@ Mesa commit: $ACTUAL_COMMIT
 Patch manifest SHA-256: $PATCH_MANIFEST_SHA256
 Target: Android Bionic / arm64-v8a / KGSL
 Android NDK: $ANDROID_NDK_VERSION
-Android API minimum: $ANDROID_API
+Android compiler API: $ANDROID_COMPILE_API
+Android minimum API metadata: $ANDROID_MIN_API
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Meson: $(meson --version)
 Ninja: $(ninja --version)
