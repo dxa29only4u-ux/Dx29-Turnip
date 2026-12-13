@@ -50,13 +50,19 @@ jobs:
           unzip -t "$ZIP_PATH" >/dev/null
           echo "Verified tested package: $ZIP_PATH"
 
+          if [[ -z "$RELEASE_TOKEN" ]]; then
+            echo "RELEASE_TOKEN secret is empty or unavailable to this workflow." >&2
+            exit 1
+          fi
+          export GH_TOKEN="$RELEASE_TOKEN"
+
           TAG_NAME="v0.1.0-a6xx-profiled-imm-preempt-api29"
           if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG_NAME already exists; refusing to create a duplicate."
             exit 0
           fi
 
-          GH_TOKEN="$RELEASE_TOKEN" gh release create "$TAG_NAME" \
+          gh release create "$TAG_NAME" \
             "$ZIP_PATH" "$SHA_PATH" "$INFO_PATH" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$TESTED_SHA" \
