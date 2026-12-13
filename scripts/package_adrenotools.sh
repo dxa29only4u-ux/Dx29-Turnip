@@ -95,11 +95,14 @@ PY
   zip -9 -q "$DIST_DIR/$ZIP_NAME" libvulkan_freedreno.so meta.json
 )
 
-cat > "$DIST_DIR/$ZIP_NAME.build-info.txt" <<EOF
+PATCH_MANIFEST_SHA256="$(sha256sum "$ROOT_DIR/patches/series.txt" | awk '{print $1}')"
+{
+  cat <<EOF
 Project: Dx29-Turnip
 Mesa repository: https://gitlab.freedesktop.org/mesa/mesa
 Mesa version: $MESA_VERSION
 Mesa commit: $ACTUAL_COMMIT
+Patch manifest SHA-256: $PATCH_MANIFEST_SHA256
 Target: Android Bionic / arm64-v8a / KGSL
 Android NDK: $ANDROID_NDK_VERSION
 Android API minimum: $ANDROID_API
@@ -107,7 +110,10 @@ Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Meson: $(meson --version)
 Ninja: $(ninja --version)
 Build status: compiled; device runtime validation pending
+Patch entries:
 EOF
+  sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "$ROOT_DIR/patches/series.txt" | sed 's/^/  /'
+} > "$DIST_DIR/$ZIP_NAME.build-info.txt"
 
 (
   cd "$DIST_DIR"
