@@ -33,7 +33,7 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as source:
     metadata = json.load(source)
 
-required = ("schemaVersion", "name", "author", "vendor", "minApi", "libraryName")
+required = ("schemaVersion", "name", "author", "vendor", "minApi", "libraryName", "driverVersion")
 missing = [key for key in required if key not in metadata]
 if missing:
     raise SystemExit("Metadata is missing required keys: " + ", ".join(missing))
@@ -41,6 +41,8 @@ if metadata["libraryName"] != "libvulkan_freedreno.so":
     raise SystemExit("Metadata libraryName does not match the packaged library.")
 if metadata["schemaVersion"] != 1:
     raise SystemExit("Unsupported AdrenoTools metadata schemaVersion.")
+if not isinstance(metadata["minApi"], int):
+    raise SystemExit("Metadata minApi must be an integer.")
 print("Metadata JSON: OK")
 PY
 
@@ -53,5 +55,8 @@ ELF_HEADER="$(readelf -h "$TEMP_DIR/libvulkan_freedreno.so")"
 grep -Fq "ELF64" <<< "$ELF_HEADER"
 grep -Fq "AArch64" <<< "$ELF_HEADER"
 
-sha256sum -c "$ZIP_PATH.sha256" --status
+(
+  cd "$(dirname "$ZIP_PATH")"
+  sha256sum -c "$(basename "$ZIP_PATH").sha256" --status
+)
 echo "Artifact validation passed: $ZIP_PATH"
