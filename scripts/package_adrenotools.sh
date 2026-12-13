@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -51,7 +51,10 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
-if [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A6xx D32S8 Narrow API29)"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx Turnip profile: Mesa MR 46926 narrows the D32S8 LATE_Z workaround to draws with stencil testing enabled. Compiler API 29, -O3 and -fno-plt without LTO. A630/A650 safety workaround retained; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" ]]; then
   export DX29_META_DESCRIPTION="Experimental Android ARM64 KGSL Turnip performance profile: compiler API 29, -O3 and -fno-plt without LTO. Mesa commit $SHORT_COMMIT; device validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
   export DX29_META_DESCRIPTION="Experimental Android ARM64 KGSL Turnip performance profile: -O3, -fno-plt and ThinLTO. Mesa commit $SHORT_COMMIT; device validation pending."
@@ -125,7 +128,7 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" ]] && echo "-O3 -fno-plt" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" ]] && echo "-O3 -fno-plt" || echo "none")
 Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
