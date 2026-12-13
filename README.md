@@ -2,51 +2,92 @@
 
 Custom **Mesa Turnip Vulkan driver build project** for Qualcomm Adreno GPUs.
 
-This repository builds Mesa Turnip for Android Bionic / AArch64 / KGSL, packages it for AdrenoTools, and performs static artifact checks.
+Dx29-Turnip maintains a reproducible Android ARM64/KGSL build pipeline and experimental Turnip profiles. The repository separates the clean upstream build on `main` from device/profile-specific experimental builds and their test evidence.
 
-## Verified CI build
+## Current status
 
-- CI: [successful build on commit 859be11](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49149687320).
-- Mesa baseline: `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
-- Android NDK: r29, exact revision `29.0.14206865`.
-- Android compiler target API and AdrenoTools metadata minApi: 29.
-- Mesa platform SDK: 36.
-- Target: Android Bionic / arm64-v8a / KGSL.
-- Output: `libvulkan_freedreno.so` + `meta.json` in an AdrenoTools ZIP.
-- CI package validation passed; artifact uploaded successfully.
-- Artifact ZIP SHA-256: `bcce0dde6f52f8ffe2bb0e90cdb86ddc9c4e12db822cbb8a3382484210900b08`.
+| Track | Status | Details |
+|---|---|---|
+| Main build pipeline | CI build and static package validation | Mesa `27.0.0-devel`, pinned source commit, Android Bionic / ARM64 / KGSL |
+| A6xx experimental profile | Built and tested in-game | Profiled IMM + preemption optimization; see [A6xx test record](#a6xx-experimental-profile) |
+| Universal compatibility | Not claimed | Experimental profile is not a universal Adreno configuration |
 
-The first build was audited and found to have selected NDK r27d through a misleading SDK directory alias. The build now checks the actual `Pkg.Revision` and uses the pinned r29 release. Android API was raised to 29 after the compiler reported an API 29 requirement.
+## A6xx experimental profile
 
-## What CI validation means
+**Profile:** Dx29 Turnip — A6xx Profiled IMM + Preemption API29  
+**Tested source:** Mesa `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`  
+**Tested build commit:** `79f881c67d1760f1cdcfc2cf681574555070ee25`  
+**Profile branch:** `experiment/a6xx-profiled-imm-preempt-api29`
 
-The current validator checks ZIP integrity, required package files, required AdrenoTools metadata fields, ELF64/AArch64 architecture, and the ZIP SHA-256 sidecar. It does **not** load the driver on Android or prove Vulkan runtime compatibility.
+### Included changes
 
-## Initial target and limits
+- A6xx D32S8 format narrowing.
+- Profiled immediate-mode (IMM) tuning.
+- Preemption optimization for the Android API 29 target.
+- Android ARM64 / KGSL Turnip driver packaging for AdrenoTools.
 
-- Android Bionic, AArch64 / arm64-v8a, KGSL.
-- Mesa upstream defaults and an intentionally empty custom patch series.
-- No phone-specific IDs, overclocking, register edits, or universal-GPU claims.
-- No physical-device runtime, stability, rendering-correctness, or performance tests have been completed yet.
+### Reported in-game results
 
-## Layout
+Results below are from the reported test session, not a synthetic benchmark:
 
-- `patches/`: ordered patch manifest and future patches.
-- `scripts/`: source checkout, compatibility preparation, build, packaging, and validation.
-- `build/`: host build requirements.
-- `variants/`: target policy and tested compatibility evidence.
-- `.github/workflows/manual-android.yml`: manual build and path-filtered CI.
-- `docs/`: architecture, build state, and validation policy.
+| Metric | Result |
+|---|---:|
+| Average FPS | 30–31 |
+| 1% low | 25 FPS |
+| Stutter | Not noticeable |
+| Rendering glitches | None observed |
+| Input latency | Consistently felt lower than the preceding A6xx profile |
+
+These results describe one tested device/game configuration. They do not guarantee the same performance on other devices, games, Android versions, or driver loaders. The observed frame rate is around 30 FPS; this profile should not be described as an FPS-unlock or guaranteed higher-FPS build.
+
+## Main CI build
+
+The default `main` workflow builds Mesa Turnip for:
+
+- Android Bionic / `arm64-v8a` / KGSL.
+- Android NDK r29, pinned revision `29.0.14206865`.
+- Android compile API 29 and AdrenoTools metadata minimum API 29.
+- Mesa platform SDK 36.
+- Mesa baseline `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+
+The main branch's `patches/series.txt` is intentionally empty. The A6xx experimental profile is maintained separately; do not assume its optimizations are included in a clean `main` build.
+
+## Package format
+
+The build produces an AdrenoTools ZIP containing:
+
+- `libvulkan_freedreno.so`
+- `meta.json`
+- SHA-256 checksum and build information sidecars.
+
+## Validation and limitations
+
+CI validates ZIP integrity, required package files, AdrenoTools metadata, ELF64/AArch64 architecture, and the checksum sidecar. Static validation confirms package structure only; it does not prove that a driver loads correctly or behaves correctly at runtime.
+
+The A6xx profile has reported in-game testing as described above. Broader device coverage, long-duration stability, Vulkan conformance, and rendering correctness across different games/devices have not been established. No universal Adreno compatibility claim is made.
 
 ## Build
 
-Open **Actions → Manual Android Turnip Build → Run workflow** and provide a full 40-character Mesa commit SHA. Build-related changes pushed to `main` also trigger CI. CI uploads a temporary artifact and does not publish a GitHub Release. Workflow artifacts are retained for 14 days.
+1. Open **Actions → Manual Android Turnip Build → Run workflow**.
+2. Enter a full 40-character Mesa Git commit SHA.
+3. Start the workflow and download the generated artifact after CI succeeds.
+
+Changes to build scripts, build requirements, the workflow, or patch manifest on `main` also trigger CI. CI uploads a temporary artifact retained for 14 days; this workflow does not publish a GitHub Release.
+
+## Repository layout
+
+- `patches/`: ordered Mesa patch manifest and patch files.
+- `scripts/`: source checkout, preparation, build, packaging, and validation.
+- `build/`: host build requirements.
+- `variants/`: target profiles and compatibility evidence.
+- `.github/workflows/`: GitHub Actions build and release workflows.
+- `docs/`: project architecture, build state, and validation policy.
 
 ## Release policy
 
-A successful compile and static package check do not establish runtime compatibility. A stable public release requires successful loading through a compatible AdrenoTools loader, Vulkan smoke tests, stability checks on physical Adreno devices, and documented hardware/test results. Include source commit, tool versions, licenses, metadata, and checksums with every release.
+A successful compile and static package check are not sufficient for a stable public release. Release notes should identify the exact source/build commit, profile, toolchain, target API, known limitations, device/game test results, and checksums. Experimental builds must remain clearly labeled as experimental.
 
-## Upstream
+## Upstream references
 
 - [Mesa Android build documentation](https://docs.mesa3d.org/android)
 - [Mesa license information](https://docs.mesa3d.org/license.html)
