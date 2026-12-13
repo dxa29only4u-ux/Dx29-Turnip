@@ -10,13 +10,13 @@ The first-pass pipeline is implemented as separate scripts:
 
 ## Manual CI
 
-Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically.
+Run **Actions → Manual Android Turnip Build** and provide the Mesa commit SHA. The workflow uses Ubuntu 24.04 and uploads an artifact; it does not publish a release or run automatically. It checks shell syntax before starting the build.
 
 ## Local build outline
 
 On a Linux x86_64 host with Git, curl, unzip, zip, binutils, Flex, Bison, glslang tools, Python 3, Meson, and Ninja installed:
 
-Set MESA_COMMIT to the full 40-character Mesa commit SHA, then run these commands:
+Before running the scripts, export MESA_COMMIT as the full 40-character Mesa commit SHA. Then run:
 
     bash scripts/fetch_mesa.sh
     bash scripts/apply_patches.sh
