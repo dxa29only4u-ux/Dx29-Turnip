@@ -1,0 +1,17 @@
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+index 2652eb1..0000000 100644
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -985,6 +985,12 @@ static bool
+ use_sysmem_rendering(struct tu_cmd_buffer *cmd,
+                      struct tu_renderpass_result **autotune_result)
+ {
++   /* A/B experiment: prefer SYSMEM only on A6xx. Keep the normal
++    * autotuner on A7xx and newer GPUs.
++    */
++   if (cmd->device->physical_device->info->chip == A6XX)
++      return true;
++
+    if (TU_DEBUG(SYSMEM)) {
+       cmd->state.rp.gmem_disable_reason = "TU_DEBUG(SYSMEM)";
+       return true;
