@@ -36,25 +36,58 @@ fi
 
 python3 "$ROOT_DIR/scripts/prepare_mesa_android.py" "$MESA_DIR" "$NDK_VERSION"
 
-NDK_ROOT="$ANDROID_NDK_ROOT"
-if [[ -z "$NDK_ROOT" && -n "$ANDROID_SDK_ROOT" && -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]]; then
-  NDK_ROOT="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+EXPECTED_NDK_REVISION="\${ANDROID_NDK_EXPECTED_REVISION:-29.0.14206865}"
+NDK_ARCHIVE_SHA1="87e2bb7e9be5d6a1c6cdf5ec40dd4e0c6d07c30b"
+NDK_ROOT_CANDIDATE="\${ANDROID_NDK_ROOT:-}"
+if [[ -z "$NDK_ROOT_CANDIDATE" && -n "\${ANDROID_SDK_ROOT:-}" ]]; then
+  NDK_ROOT_CANDIDATE="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+fi
+
+read_ndk_revision() {
+  local source_file="$1/source.properties"
+  [[ -f "$source_file" ]] || return 1
+  awk -F= '/^[[:space:]]*Pkg.Revision[[:space:]]*=/ {
+    gsub(/[[:space:]]/, "", $2); print $2; exit
+  }' "$source_file"
+}
+
+NDK_ROOT=""
+if [[ -n "$NDK_ROOT_CANDIDATE" && -d "$NDK_ROOT_CANDIDATE" ]]; then
+  CANDIDATE_REVISION="$(read_ndk_revision "$NDK_ROOT_CANDIDATE" || true)"
+  if [[ "$CANDIDATE_REVISION" == "$EXPECTED_NDK_REVISION" ]]; then
+    NDK_ROOT="$NDK_ROOT_CANDIDATE"
+  else
+    echo "Ignoring SDK NDK path: expected $EXPECTED_NDK_REVISION, found \${CANDIDATE_REVISION:-unknown}."
+  fi
 fi
 
 if [[ -z "$NDK_ROOT" ]]; then
   NDK_ROOT="$ROOT_DIR/work/toolchains/android-ndk-$NDK_VERSION"
-  if [[ ! -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]]; then
+  CURRENT_REVISION="$(read_ndk_revision "$NDK_ROOT" || true)"
+  if [[ "$CURRENT_REVISION" != "$EXPECTED_NDK_REVISION" ]]; then
+    rm -rf "$NDK_ROOT"
     mkdir -p "$ROOT_DIR/work/toolchains"
     ARCHIVE="$ROOT_DIR/work/toolchains/android-ndk-$NDK_VERSION-linux.zip"
     URL="https://dl.google.com/android/repository/android-ndk-$NDK_VERSION-linux.zip"
-    echo "Downloading Android NDK $NDK_VERSION..."
+    echo "Downloading official Android NDK $NDK_VERSION ($EXPECTED_NDK_REVISION)..."
     curl -fL --retry 3 --retry-delay 2 "$URL" -o "$ARCHIVE"
+    echo "$NDK_ARCHIVE_SHA1  $ARCHIVE" | sha1sum -c -
     unzip -q -o "$ARCHIVE" -d "$ROOT_DIR/work/toolchains"
   fi
 fi
 
+ACTUAL_NDK_REVISION="$(read_ndk_revision "$NDK_ROOT" || true)"
+if [[ "$ACTUAL_NDK_REVISION" != "$EXPECTED_NDK_REVISION" ]]; then
+  echo "ERROR: selected NDK revision mismatch." >&2
+  echo "Expected: $EXPECTED_NDK_REVISION" >&2
+  echo "Actual:   \${ACTUAL_NDK_REVISION:-unknown}" >&2
+  exit 1
+fi
+NDK_ROOT="$(cd "$NDK_ROOT" && pwd -P)"
+printf 'NDK release: %s\nNDK revision: %s\nNDK root: %s\n' "$NDK_VERSION" "$ACTUAL_NDK_REVISION" "$NDK_ROOT" | tee "$ROOT_DIR/work/ndk-info.txt"
+
 TOOLCHAIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64"
-BIN="$TOOLCHAIN/bin"
+
 for REQUIRED in "$BIN/clang" "$BIN/clang++" "$BIN/aarch64-linux-android$COMPILE_API-clang" "$BIN/aarch64-linux-android$COMPILE_API-clang++" "$BIN/llvm-ar" "$BIN/llvm-ranlib" "$BIN/llvm-strip" "$BIN/llvm-objdump" "$BIN/ld.lld"; do
   if [[ ! -x "$REQUIRED" ]]; then
     echo "ERROR: required NDK tool not found: $REQUIRED" >&2
