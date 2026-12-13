@@ -27,4 +27,4 @@ Before running the scripts, export MESA_COMMIT as the full 40-character Mesa com
     bash scripts/package_adrenotools.sh
     bash scripts/validate_artifact.sh
 
-The build uses Android NDK r29, Android API 28, and platform SDK 36 by default. These are the initial settings and have not yet been validated by a completed CI build. Build outputs are written under ignored work/ and dist/ directories.
+The build uses Android NDK r29, Android API 29, and platform SDK 36 by default. These are the initial settings and have not yet been validated by a completed CI build. Build outputs are written under ignored work/ and dist/ directories.

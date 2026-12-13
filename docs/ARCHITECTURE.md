@@ -5,7 +5,7 @@
 - Runtime: Android Bionic.
 - ABI: AArch64 (arm64-v8a).
 - Kernel interface: KGSL.
-- Compiler target API and metadata minApi: 28.
+- Compiler target API and metadata minApi: 29.
 - Mesa platform SDK: 36.
 - Android NDK: r29, exact revision 29.0.14206865.
 - Driver: Mesa Freedreno / Turnip Vulkan.

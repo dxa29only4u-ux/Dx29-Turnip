@@ -30,8 +30,8 @@ jobs:
     env:
       MESA_COMMIT: ${{ inputs.mesa_commit || 'cad5ef5553b83009f6e5c805011b653bd72a46db' }}
       ANDROID_NDK_VERSION: r29
-      ANDROID_COMPILE_API: "28"
-      ANDROID_MIN_API: "28"
+      ANDROID_COMPILE_API: "29"
+      ANDROID_MIN_API: "29"
       ANDROID_PLATFORM_SDK_VERSION: "36"
     steps:
       - name: Checkout Dx29-Turnip

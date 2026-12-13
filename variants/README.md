@@ -7,7 +7,7 @@
 - Kernel interface: KGSL.
 - Mesa baseline: 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
 - NDK: r29, exact revision 29.0.14206865.
-- Compiler target API / metadata minApi: 28.
+- Compiler target API / metadata minApi: 29.
 - Custom patch stack: `patches/series.txt` is empty; Android compatibility preparation is recorded separately.
 - Package: AdrenoTools ZIP.
 - Status: first artifact compiled with NDK r27d because of an SDK alias mismatch; corrected pinned-r29 build is awaiting CI. Physical-device compatibility is untested.

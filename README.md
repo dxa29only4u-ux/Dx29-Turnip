@@ -10,14 +10,14 @@ This repository uses pinned upstream Mesa source, a separate patch stack, Androi
 - First CI build produced an ARM64 Turnip shared library and AdrenoTools ZIP.
 - Audit found the first runner selected an SDK directory named `ndk/r29` that actually contained NDK 27.3.13750724 (r27d).
 - Build script correction now verifies the actual `Pkg.Revision`, rejects mismatched SDK aliases, and downloads official NDK r29 if needed.
-- Corrected r29 build is running through CI verification.
+- The r29 build was verified, then the compile exposed that Android API 28 is too old for an AHardwareBuffer API used by this Mesa revision; the target is now API 29 and is being rebuilt.
 - Device loading, Vulkan functionality, stability, and performance have not been tested on physical GPUs.
 
 ## Initial target
 
 - Android Bionic, AArch64 / arm64-v8a, KGSL.
 - NDK r29, exact revision `29.0.14206865`.
-- Compiler target API 28; Mesa platform SDK 36.
+- Compiler target API 29; Mesa platform SDK 36.
 - AdrenoTools ZIP with `libvulkan_freedreno.so` and `meta.json` at archive root.
 - Mesa upstream defaults and an intentionally empty custom patch series.
 - No phone-specific IDs, overclocking, register edits, or universal-GPU claims.
