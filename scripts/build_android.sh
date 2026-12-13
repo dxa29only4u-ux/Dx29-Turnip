@@ -36,10 +36,10 @@ fi
 
 python3 "$ROOT_DIR/scripts/prepare_mesa_android.py" "$MESA_DIR" "$NDK_VERSION"
 
-EXPECTED_NDK_REVISION="\${ANDROID_NDK_EXPECTED_REVISION:-29.0.14206865}"
+EXPECTED_NDK_REVISION="${ANDROID_NDK_EXPECTED_REVISION:-29.0.14206865}"
 NDK_ARCHIVE_SHA1="87e2bb7e9be5d6a1c6cdf5ec40dd4e0c6d07c30b"
-NDK_ROOT_CANDIDATE="\${ANDROID_NDK_ROOT:-}"
-if [[ -z "$NDK_ROOT_CANDIDATE" && -n "\${ANDROID_SDK_ROOT:-}" ]]; then
+NDK_ROOT_CANDIDATE="${ANDROID_NDK_ROOT:-}"
+if [[ -z "$NDK_ROOT_CANDIDATE" && -n "${ANDROID_SDK_ROOT:-}" ]]; then
   NDK_ROOT_CANDIDATE="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
 fi
 
@@ -57,7 +57,7 @@ if [[ -n "$NDK_ROOT_CANDIDATE" && -d "$NDK_ROOT_CANDIDATE" ]]; then
   if [[ "$CANDIDATE_REVISION" == "$EXPECTED_NDK_REVISION" ]]; then
     NDK_ROOT="$NDK_ROOT_CANDIDATE"
   else
-    echo "Ignoring SDK NDK path: expected $EXPECTED_NDK_REVISION, found \${CANDIDATE_REVISION:-unknown}."
+    echo "Ignoring SDK NDK path: expected $EXPECTED_NDK_REVISION, found ${CANDIDATE_REVISION:-unknown}."
   fi
 fi
 
@@ -80,13 +80,14 @@ ACTUAL_NDK_REVISION="$(read_ndk_revision "$NDK_ROOT" || true)"
 if [[ "$ACTUAL_NDK_REVISION" != "$EXPECTED_NDK_REVISION" ]]; then
   echo "ERROR: selected NDK revision mismatch." >&2
   echo "Expected: $EXPECTED_NDK_REVISION" >&2
-  echo "Actual:   \${ACTUAL_NDK_REVISION:-unknown}" >&2
+  echo "Actual:   ${ACTUAL_NDK_REVISION:-unknown}" >&2
   exit 1
 fi
 NDK_ROOT="$(cd "$NDK_ROOT" && pwd -P)"
 printf 'NDK release: %s\nNDK revision: %s\nNDK root: %s\n' "$NDK_VERSION" "$ACTUAL_NDK_REVISION" "$NDK_ROOT" | tee "$ROOT_DIR/work/ndk-info.txt"
 
 TOOLCHAIN="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64"
+BIN="$TOOLCHAIN/bin"
 
 for REQUIRED in "$BIN/clang" "$BIN/clang++" "$BIN/aarch64-linux-android$COMPILE_API-clang" "$BIN/aarch64-linux-android$COMPILE_API-clang++" "$BIN/llvm-ar" "$BIN/llvm-ranlib" "$BIN/llvm-strip" "$BIN/llvm-objdump" "$BIN/ld.lld"; do
   if [[ ! -x "$REQUIRED" ]]; then
