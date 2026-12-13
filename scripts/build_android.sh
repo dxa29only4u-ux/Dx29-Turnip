@@ -38,6 +38,8 @@ if [[ "$(git -C "$MESA_DIR" rev-parse HEAD)" != "$MESA_COMMIT" ]]; then
   exit 1
 fi
 
+python3 "$ROOT_DIR/scripts/prepare_mesa_android.py" "$MESA_DIR" "$NDK_VERSION"
+
 NDK_ROOT="$ANDROID_NDK_ROOT"
 if [[ -z "$NDK_ROOT" && -n "$ANDROID_SDK_ROOT" && -d "$ANDROID_SDK_ROOT/ndk/$NDK_VERSION" ]]; then
   NDK_ROOT="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
