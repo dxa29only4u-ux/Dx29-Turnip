@@ -1,19 +1,35 @@
 # Dx29 Turnip Launcher
 
-Android launcher shell for configuring launch profiles around the **Naruto Shippuden: Ultimate Ninja Storm 4 PC native Android port**.
+A standalone Android launcher project for **Naruto Shippuden: Ultimate Ninja Storm 4 PC native Android port**.
 
-## Current scope (0.1.0)
-- Native Android application shell.
-- Balanced, Performance, and Compatibility profile selection.
-- Local persistence for selected profile.
-- Basic Android version reporting.
-- GitHub Actions debug APK build.
+> **Repository setup phase — no APK build is being run.** Build automation is intentionally deferred until the project structure and runtime integration are agreed.
 
-## Important limitations
-This first build does not bundle or replace GPU drivers, change kernel scheduling, overclock hardware, patch the game, or guarantee FPS gains. Android apps cannot safely apply arbitrary system-wide driver changes without platform-specific support and privileges.
+## Project goals
+- Provide a dedicated launcher for the Android native port.
+- Detect the installed game and device capabilities without assuming one SoC or GPU.
+- Keep launcher-side profiles configurable and reversible.
+- Expose only settings that the Android port and device actually support.
+- Improve launch reliability and provide diagnostics before attempting performance tuning.
 
-## Build
-GitHub Actions runs the Gradle assembleDebug task on pushes to main and manual workflow dispatches. The APK is uploaded as the Dx29-Turnip-debug artifact.
+## Repository layout
+- `app/` — Android application source.
+- `config/profiles/` — versioned launcher profile definitions and documentation.
+- `docs/` — architecture, integration notes, and roadmap.
+- `scripts/` — maintenance and developer utilities (no build scripts enabled yet).
 
-## Next integration step
-Confirm the Android package name and how the native port is started. Then implement safe game detection/launching and only expose runtime options supported by the actual port/device.
+## Current status
+- [x] Android project scaffold committed.
+- [x] Initial launcher shell committed.
+- [x] Repository documentation and layout established.
+- [x] Automatic APK build workflow removed/deferred.
+- [ ] Confirm target game's Android package name and launch mechanism.
+- [ ] Design game detection and launch flow.
+- [ ] Define supported launcher settings and capability checks.
+- [ ] Add diagnostics and profile validation.
+- [ ] Enable build workflow after setup is approved.
+
+## Important boundaries
+This is a **launcher**, not a system driver installer. It will not claim to replace GPU drivers, overclock hardware, force kernel scheduler changes, or apply unsupported system-wide tweaks. Any performance option must be validated against the actual port and exposed Android APIs.
+
+## Development
+No build is triggered by this repository at the setup stage. Build and CI configuration will be added only after the project structure and integration design are finalized.
