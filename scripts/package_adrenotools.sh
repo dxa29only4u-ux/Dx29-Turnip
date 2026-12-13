@@ -5,12 +5,16 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MESA_DIR="$ROOT_DIR/work/mesa"
 INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 DIST_DIR="$ROOT_DIR/dist"
-ANDROID_API="28"
+ANDROID_API="$ANDROID_API"
+ANDROID_NDK_VERSION="$ANDROID_NDK_VERSION"
+ANDROID_PLATFORM_SDK_VERSION="$ANDROID_PLATFORM_SDK_VERSION"
 
+if [[ -z "$ANDROID_API" ]]; then ANDROID_API="28"; fi
+if [[ -z "$ANDROID_NDK_VERSION" ]]; then ANDROID_NDK_VERSION="r29"; fi
+if [[ -z "$ANDROID_PLATFORM_SDK_VERSION" ]]; then ANDROID_PLATFORM_SDK_VERSION="36"; fi
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
 if [[ -n "$DX29_INSTALL_DIR" ]]; then INSTALL_DIR="$DX29_INSTALL_DIR"; fi
 if [[ -n "$DX29_DIST_DIR" ]]; then DIST_DIR="$DX29_DIST_DIR"; fi
-if [[ -n "$ANDROID_API" ]]; then ANDROID_API="$ANDROID_API"; fi
 
 DRIVER="$INSTALL_DIR/lib/libvulkan_freedreno.so"
 if [[ ! -s "$DRIVER" ]]; then
@@ -31,34 +35,53 @@ fi
 
 MESA_VERSION="$(head -n 1 "$MESA_DIR/VERSION" 2>/dev/null || echo unknown)"
 SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
-PACKAGE_VERSION="$MESA_VERSION-$SHORT_COMMIT"
-ZIP_NAME="Dx29-Turnip-$PACKAGE_VERSION-android-arm64.zip"
+ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64.zip"
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
-
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION"
 export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip driver from Mesa commit $SHORT_COMMIT. CI-checked only; device validation pending."
 export DX29_META_AUTHOR="dxa29only4u"
-export DX29_META_PACKAGE_VERSION="$PACKAGE_VERSION"
 export DX29_META_MIN_API="$ANDROID_API"
+export DX29_MESA_SOURCE="$MESA_DIR"
 
 python3 - "$STAGE_DIR/meta.json" <<'PY'
 import json
 import os
+import re
 import sys
+from pathlib import Path
+
+mesa = Path(os.environ["DX29_MESA_SOURCE"])
+mesa_version = (mesa / "VERSION").read_text(encoding="utf-8").splitlines()[0]
+vulkan_header = (mesa / "include/vulkan/vulkan_core.h").read_text(encoding="utf-8")
+patch_match = re.search(r"^#define\s+VK_HEADER_VERSION\s+(\d+)", vulkan_header, re.M)
+patch = patch_match.group(1) if patch_match else None
+
+device_source = mesa / "src/freedreno/vulkan/tu_device.cc"
+device_text = device_source.read_text(encoding="utf-8") if device_source.exists() else ""
+minor_match = re.search(
+    r"#define\s+TU_API_VERSION\s+VK_MAKE_VERSION\(\s*\d+\s*,\s*(\d+)",
+    device_text,
+)
+minor = minor_match.group(1) if minor_match else None
+
+if minor and patch:
+    driver_version = f"Vulkan 1.{minor}.{patch}"
+else:
+    driver_version = f"Mesa {mesa_version}"
 
 metadata = {
     "schemaVersion": 1,
     "name": os.environ["DX29_META_NAME"],
     "description": os.environ["DX29_META_DESCRIPTION"],
     "author": os.environ["DX29_META_AUTHOR"],
-    "packageVersion": os.environ["DX29_META_PACKAGE_VERSION"],
+    "packageVersion": "1",
     "vendor": "Mesa",
-    "driverVersion": os.environ["DX29_META_PACKAGE_VERSION"],
+    "driverVersion": driver_version,
     "minApi": int(os.environ["DX29_META_MIN_API"]),
     "libraryName": "libvulkan_freedreno.so",
 }
