@@ -13,6 +13,8 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
+| `a6xx-d32s8-narrow-api29` | 29 | `-O3 -fno-plt`; no LTO; Mesa MR 46926 A6xx D32S8 workaround narrowing | Dedicated Adreno 6xx experimental package with explicit driver metadata. |
+
 ## A6xx patch experiment
 
 Branch `experiment/a6xx-d32s8-narrow-api29` combines `performance-api29-no-lto` with Mesa MR 46926's A6xx D32S8 workaround narrowing. The patch retains the A630/A650 LATE_Z hang safeguard when stencil testing is enabled, but removes the unnecessary fallback when stencil testing is disabled.
