@@ -1,35 +1,43 @@
-# Dx29 Turnip Launcher
+# Dx29 Turnip — Game Launcher
 
-A standalone Android launcher project for **Naruto Shippuden: Ultimate Ninja Storm 4 PC native Android port**.
+An Android game launcher for **Naruto Shippuden: Ultimate Ninja Storm 4 — PC native Android port**.
 
-> **Repository setup phase — no APK build is being run.** Build automation is intentionally deferred until the project structure and runtime integration are agreed.
+> **Setup only:** this repository is being structured first. No APK build, release build, or CI build is being run yet.
 
-## Project goals
-- Provide a dedicated launcher for the Android native port.
-- Detect the installed game and device capabilities without assuming one SoC or GPU.
-- Keep launcher-side profiles configurable and reversible.
-- Expose only settings that the Android port and device actually support.
-- Improve launch reliability and provide diagnostics before attempting performance tuning.
+## Purpose
+Dx29 Turnip is a game launcher, not a GPU driver package or system driver installer. It will provide:
+- Game installation detection and launch entry point.
+- Device capability information (Android version, ABI, memory, and graphics capabilities where queryable).
+- User-selectable launcher profiles.
+- Game-specific settings only after the port's supported configuration interface is verified.
+- Diagnostics to help investigate launch failures and performance inconsistencies.
+
+## Compatibility approach
+- Keep the launcher generic across Android devices; do not hardcode one SoC or GPU.
+- Detect capabilities at runtime and show unsupported options as unavailable.
+- Do not claim to overclock the CPU/GPU, change kernel scheduling, replace system drivers, or guarantee FPS gains.
+- Do not modify game assets or private game data.
 
 ## Repository layout
-- `app/` — Android application source.
-- `config/profiles/` — versioned launcher profile definitions and documentation.
-- `docs/` — architecture, integration notes, and roadmap.
-- `scripts/` — maintenance and developer utilities (no build scripts enabled yet).
+- `app/` — Android launcher application.
+- `config/profiles/` — profile definitions and schema notes.
+- `docs/` — architecture, target-port integration, and roadmap.
+- `scripts/` — developer utilities (build automation intentionally deferred).
 
 ## Current status
-- [x] Android project scaffold committed.
-- [x] Initial launcher shell committed.
-- [x] Repository documentation and layout established.
-- [x] Automatic APK build workflow removed/deferred.
-- [ ] Confirm target game's Android package name and launch mechanism.
-- [ ] Design game detection and launch flow.
-- [ ] Define supported launcher settings and capability checks.
-- [ ] Add diagnostics and profile validation.
-- [ ] Enable build workflow after setup is approved.
+- [x] Android Gradle project scaffold.
+- [x] Launcher UI shell and local profile storage.
+- [x] Scope, architecture, and roadmap documented.
+- [x] Build workflow deferred/absent.
+- [ ] Confirm target game's exact Android package name.
+- [ ] Confirm launch activity and launch requirements.
+- [ ] Implement real installed-game detection and launch.
+- [ ] Verify which game configuration options the port actually supports.
+- [ ] Add diagnostics and cross-device testing.
+- [ ] Add reproducible build workflow after setup approval.
 
-## Important boundaries
-This is a **launcher**, not a system driver installer. It will not claim to replace GPU drivers, overclock hardware, force kernel scheduler changes, or apply unsupported system-wide tweaks. Any performance option must be validated against the actual port and exposed Android APIs.
+## Important
+The game package name and launch contract have not yet been verified. Until then, the launch control remains a placeholder and no package name is guessed.
 
-## Development
-No build is triggered by this repository at the setup stage. Build and CI configuration will be added only after the project structure and integration design are finalized.
+## Build policy
+Do not trigger or add automated builds during repository setup. Build configuration and APK generation will be introduced only when explicitly requested.
