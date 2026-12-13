@@ -10,7 +10,8 @@
 - Compiler target API / metadata minApi: 29.
 - Custom patch stack: `patches/series.txt` is empty; Android compatibility preparation is recorded separately.
 - Package: AdrenoTools ZIP.
-- Status: first artifact compiled with NDK r27d because of an SDK alias mismatch; corrected pinned-r29 build is awaiting CI. Physical-device compatibility is untested.
+- CI status: build, package, static validation, and artifact upload succeeded.
+- Runtime status: not tested on physical devices; no GPU compatibility claims are made yet.
 
 The project is not hardcoded to one device, SoC, or GPU ID. That does not mean every Adreno GPU is supported. Only generations supported by the selected Mesa revision and confirmed by hardware testing may be listed as compatible.
 

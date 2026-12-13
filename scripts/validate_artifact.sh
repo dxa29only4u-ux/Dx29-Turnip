@@ -54,6 +54,7 @@ fi
 ELF_HEADER="$(readelf -h "$TEMP_DIR/libvulkan_freedreno.so")"
 grep -Fq "ELF64" <<< "$ELF_HEADER"
 grep -Fq "AArch64" <<< "$ELF_HEADER"
+grep -Fq "DYN (Shared object file)" <<< "$ELF_HEADER"
 
 (
   cd "$(dirname "$ZIP_PATH")"

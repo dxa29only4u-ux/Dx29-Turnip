@@ -9,7 +9,7 @@
 - [x] Pin Mesa baseline: 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
 - [x] Define Android Bionic / AArch64 / KGSL.
 - [x] Pin NDK r29 revision and official archive checksum.
-- [x] Align compiler target API and metadata minApi at 28.
+- [x] Set compiler target API and metadata minApi to 29.
 - [ ] Pin exact resolved Python/Meson/Ninja dependency versions.
 
 ## Phase 2 — Build and packaging
@@ -17,11 +17,13 @@
 - [x] Strict ordered patch manifest (currently empty).
 - [x] Android cross-build pipeline.
 - [x] AdrenoTools packaging and SHA-256 output.
-- [x] First complete build and artifact upload.
-- [x] Diagnose NDK alias mismatch: first artifact used NDK 27.3.13750724 although workflow configuration said r29.
-- [x] Add actual NDK revision validation and official r29 fallback download.
+- [x] Diagnose and correct the SDK NDK alias mismatch (r27d was initially selected instead of r29).
+- [x] Verify actual NDK revision 29.0.14206865.
+- [x] Raise minimum Android API to 29 based on compiler diagnostics.
 - [x] Upgrade GitHub Actions to Node.js 24-compatible action versions.
-- [ ] Confirm corrected r29/API28 build through CI.
+- [x] Complete ARM64 Turnip compilation with NDK r29.
+- [x] Package AdrenoTools ZIP and pass current static artifact validation.
+- [x] Upload CI artifact (run: https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49149687320).
 
 ## Phase 3 — Runtime validation
 - [ ] Load the package through a compatible AdrenoTools driver loader.
@@ -30,10 +32,11 @@
 - [ ] Record GPU model, Android version, loader version, and results.
 - [ ] Establish a tested compatibility matrix before marking variants stable.
 
-## Phase 4 — Releases and maintenance
+## Phase 4 — Reproducibility and releases
+- [ ] Pin exact resolved Python/Meson/Ninja dependency versions.
+- [ ] Add a build manifest containing exact NDK revision and compiler details.
 - [ ] Publish a release only after runtime validation.
-- [ ] Publish source commit, NDK/tool versions, licenses, metadata, and checksums.
+- [ ] Publish source commit, tool versions, licenses, metadata, and checksums.
 - [ ] Add release notes and rollback guidance.
-- [ ] Add scheduled upstream tracking only after a stable baseline exists.
 
-**Current status:** the first CI build produced a driver package, but audit found it silently used NDK r27d. The stricter r29/API28 build is being verified. Physical-device runtime validation remains outstanding.
+**Current status:** first Android ARM64 Turnip package successfully built and statically validated in CI. Physical-device runtime compatibility remains untested.

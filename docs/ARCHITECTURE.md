@@ -23,16 +23,28 @@ The Mesa baseline is pinned by full Git SHA. The custom patch manifest is intent
 6. If the SDK NDK is not the pinned r29 revision, download the official archive and verify its SHA-1.
 7. Cross-compile for Android Bionic / AArch64 / KGSL with Meson and Ninja.
 8. Package `libvulkan_freedreno.so` and `meta.json`.
-9. Validate ZIP integrity, metadata, ELF class/type/architecture, SONAME, Android HAL `HMI` symbol, basic Bionic linkage, and SHA-256.
+9. Validate ZIP integrity, required archive files, required AdrenoTools metadata fields, ELF64/AArch64 architecture, and ZIP SHA-256.
 10. Upload a CI artifact. Release publication waits for physical-device runtime tests.
+
+## Verified baseline
+
+- Mesa: 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+- NDK: r29, revision 29.0.14206865.
+- Android target API / metadata minApi: 29.
+- CI run: https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49149687320.
+- Static artifact validation and upload: passed.
 
 ## Source-of-truth rules
 
 - Mesa upstream is the base; every build records the exact source SHA.
 - NDK selection is validated from `source.properties`, not a directory name or environment variable.
-- Build info records actual NDK revision, compiler API, Mesa commit, patch manifest checksum, tool versions, and driver checksum.
+- Build info records the source commit, patch manifest checksum, tool versions, and build target.
 - Patches remain separate and require provenance, rationale, and clean application against the pinned Mesa commit.
-- A successful compile is not proof of runtime compatibility.
+- A successful compile and static package validation are not proof of runtime compatibility.
+
+## Current validator limits
+
+The validator does not yet inspect Android dynamic dependencies, verify runtime HAL loading, enumerate Vulkan devices, or run graphics tests. Those checks require suitable Android runtime or hardware testing.
 
 ## Compatibility policy
 

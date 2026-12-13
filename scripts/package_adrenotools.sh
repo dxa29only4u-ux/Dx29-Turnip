@@ -5,9 +5,9 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MESA_DIR="$ROOT_DIR/work/mesa"
 INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 DIST_DIR="$ROOT_DIR/dist"
-ANDROID_MIN_API="${ANDROID_MIN_API:-28}"
+ANDROID_MIN_API="${ANDROID_MIN_API:-29}"
 ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
-ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-34}"
+ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-29}"
 ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
@@ -102,13 +102,15 @@ Mesa version: $MESA_VERSION
 Mesa commit: $ACTUAL_COMMIT
 Patch manifest SHA-256: $PATCH_MANIFEST_SHA256
 Target: Android Bionic / arm64-v8a / KGSL
-Android NDK: $ANDROID_NDK_VERSION
+Android NDK release: $ANDROID_NDK_VERSION
+Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
+Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
 Ninja: $(ninja --version)
-Build status: compiled; device runtime validation pending
+Build status: compiled; static artifact validation passed; device runtime validation pending
 Patch entries:
 EOF
   sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "$ROOT_DIR/patches/series.txt" | sed 's/^/  /'

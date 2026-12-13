@@ -2,25 +2,32 @@
 
 Custom **Mesa Turnip Vulkan driver build project** for Qualcomm Adreno GPUs.
 
-This repository uses pinned upstream Mesa source, a separate patch stack, Android Bionic cross-compilation, AdrenoTools packaging, and static artifact validation.
+This repository builds Mesa Turnip for Android Bionic / AArch64 / KGSL, packages it for AdrenoTools, and performs static artifact checks.
 
-## Current state
+## Verified CI build
 
-- Mesa baseline: `cad5ef5553b83009f6e5c805011b653bd72a46db` (Mesa 27.0.0-devel).
-- First CI build produced an ARM64 Turnip shared library and AdrenoTools ZIP.
-- Audit found the first runner selected an SDK directory named `ndk/r29` that actually contained NDK 27.3.13750724 (r27d).
-- Build script correction now verifies the actual `Pkg.Revision`, rejects mismatched SDK aliases, and downloads official NDK r29 if needed.
-- The r29 build was verified, then the compile exposed that Android API 28 is too old for an AHardwareBuffer API used by this Mesa revision; the target is now API 29 and is being rebuilt.
-- Device loading, Vulkan functionality, stability, and performance have not been tested on physical GPUs.
+- CI: [successful build on commit 859be11](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49149687320).
+- Mesa baseline: `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+- Android NDK: r29, exact revision `29.0.14206865`.
+- Android compiler target API and AdrenoTools metadata minApi: 29.
+- Mesa platform SDK: 36.
+- Target: Android Bionic / arm64-v8a / KGSL.
+- Output: `libvulkan_freedreno.so` + `meta.json` in an AdrenoTools ZIP.
+- CI package validation passed; artifact uploaded successfully.
+- Artifact ZIP SHA-256: `bcce0dde6f52f8ffe2bb0e90cdb86ddc9c4e12db822cbb8a3382484210900b08`.
 
-## Initial target
+The first build was audited and found to have selected NDK r27d through a misleading SDK directory alias. The build now checks the actual `Pkg.Revision` and uses the pinned r29 release. Android API was raised to 29 after the compiler reported an API 29 requirement.
+
+## What CI validation means
+
+The current validator checks ZIP integrity, required package files, required AdrenoTools metadata fields, ELF64/AArch64 architecture, and the ZIP SHA-256 sidecar. It does **not** load the driver on Android or prove Vulkan runtime compatibility.
+
+## Initial target and limits
 
 - Android Bionic, AArch64 / arm64-v8a, KGSL.
-- NDK r29, exact revision `29.0.14206865`.
-- Compiler target API 29; Mesa platform SDK 36.
-- AdrenoTools ZIP with `libvulkan_freedreno.so` and `meta.json` at archive root.
 - Mesa upstream defaults and an intentionally empty custom patch series.
 - No phone-specific IDs, overclocking, register edits, or universal-GPU claims.
+- No physical-device runtime, stability, rendering-correctness, or performance tests have been completed yet.
 
 ## Layout
 
@@ -33,13 +40,11 @@ This repository uses pinned upstream Mesa source, a separate patch stack, Androi
 
 ## Build
 
-Open **Actions → Manual Android Turnip Build → Run workflow** and provide a full 40-character Mesa commit SHA. Build-related changes pushed to `main` also trigger CI. CI uploads a temporary artifact and does not publish a GitHub Release.
+Open **Actions → Manual Android Turnip Build → Run workflow** and provide a full 40-character Mesa commit SHA. Build-related changes pushed to `main` also trigger CI. CI uploads a temporary artifact and does not publish a GitHub Release. Workflow artifacts are retained for 14 days.
 
 ## Release policy
 
-A successful compile and static ELF check do not establish runtime compatibility. A stable public release requires successful loading through a compatible AdrenoTools loader, Vulkan smoke tests, stability checks on physical Adreno devices, and documented hardware/test results. Include source commit, tool versions, licenses, and checksums with every release.
-
-Do not treat a CI artifact as a stable daily-use driver before those tests.
+A successful compile and static package check do not establish runtime compatibility. A stable public release requires successful loading through a compatible AdrenoTools loader, Vulkan smoke tests, stability checks on physical Adreno devices, and documented hardware/test results. Include source commit, tool versions, licenses, metadata, and checksums with every release.
 
 ## Upstream
 
