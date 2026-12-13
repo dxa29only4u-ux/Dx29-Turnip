@@ -46,7 +46,7 @@ if [[ -z "$NDK_ROOT" ]]; then
   if [[ ! -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]]; then
     mkdir -p "$ROOT_DIR/work/toolchains"
     ARCHIVE="$ROOT_DIR/work/toolchains/android-ndk-$NDK_VERSION-linux.zip"
-    URL="https://dl.google.com/android/repository/$NDK_VERSION-linux.zip"
+    URL="https://dl.google.com/android/repository/android-ndk-$NDK_VERSION-linux.zip"
     echo "Downloading Android NDK $NDK_VERSION..."
     curl -fL --retry 3 --retry-delay 2 "$URL" -o "$ARCHIVE"
     unzip -q -o "$ARCHIVE" -d "$ROOT_DIR/work/toolchains"
