@@ -15,6 +15,7 @@ The Android package metadata minimum API remains 29 for every profile. The compi
 
 | `a6xx-d32s8-narrow-api29` | 29 | `-O3 -fno-plt`; no LTO; Mesa MR 46926 A6xx D32S8 workaround narrowing | Best-tested A6xx profile before render-mode A/B experiments. |
 | `a6xx-profiled-autotune-api29` | 29 | `-O3 -fno-plt`; no LTO; D32S8 narrowing plus A6xx-only `profiled` GMEM/SYSMEM autotuning default | Test adaptive per-render-pass timing selection against the measured SYSMEM preference. |
+| `a6xx-profiled-preempt-api29` | 29 | Same as above plus conditional `PREEMPT_OPTIMIZE` default for A6xx | Test Mesa's adaptive GPU preemption-latency mitigation on top of profiled GMEM/SYSMEM selection. |
 
 ## A6xx patch experiment
 
@@ -25,6 +26,10 @@ This path only affects D32S8 depth draws where the fragment shader can discard. 
 ## A6xx profiled autotune experiment
 
 Branch `experiment/a6xx-profiled-autotune-api29` starts from the tested D32S8-narrow API29 profile and changes only the A6xx default autotune algorithm to `profiled`. Turnip samples GMEM and SYSMEM render-pass timings and adjusts its selection probability based on measured timings. An explicit `TU_AUTOTUNE_ALGO` or drirc setting takes precedence; A7xx and newer remain unchanged. This mode can improve decisions where the bandwidth estimate is inaccurate, but Mesa documents that random sampling can increase FPS variance. Test for longer than a short scene and reject the profile if 1% low, slowmo, or input response regress.
+
+## A6xx profiled autotune + preemption experiment
+
+Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE` modifier on the profiled-autotune branch. It enables the flag by default only on A6xx when `TU_AUTOTUNE_FLAGS` is not explicitly set. Mesa masks the flag if the device does not expose the required draw-state and performance-counter support; initialization also verifies the required CP counters and disables the feature if they are unavailable. When a render pass is identified as latency-sensitive, Mesa can prefer GMEM and adjust tile sizing to reduce long non-preemptible GPU work. This is a latency-focused experiment, not an FPS guarantee; counter tracking and GMEM use may reduce throughput. Compare average FPS, 1% low, frequency of drops, slowmo, glitches, and input response against the Profiled-only build.
 
 ## Interpretation
 
