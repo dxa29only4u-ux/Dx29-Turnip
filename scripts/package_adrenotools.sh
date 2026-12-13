@@ -9,6 +9,17 @@ ANDROID_MIN_API="${ANDROID_MIN_API:-29}"
 ANDROID_NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
 ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-29}"
 ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
+DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
+
+case "$DX29_BUILD_PROFILE" in
+  baseline-api29) PROFILE_COMPILE_API=29 ;;
+  banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
+  *)
+    echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
+    exit 2
+    ;;
+esac
+ANDROID_COMPILE_API="${ANDROID_COMPILE_API:-$PROFILE_COMPILE_API}"
 
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
 if [[ -n "$DX29_INSTALL_DIR" ]]; then INSTALL_DIR="$DX29_INSTALL_DIR"; fi
@@ -33,15 +44,21 @@ fi
 
 MESA_VERSION="$(head -n 1 "$MESA_DIR/VERSION" 2>/dev/null || echo unknown)"
 SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
-ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64.zip"
+ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
 trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
-export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION"
-export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip driver from Mesa commit $SHORT_COMMIT. CI build; device validation pending."
+export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
+if [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+  export DX29_META_DESCRIPTION="Experimental Android ARM64 KGSL Turnip performance profile: -O3, -fno-plt and ThinLTO. Mesa commit $SHORT_COMMIT; device validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "banners-standard-api34" ]]; then
+  export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip build matching the Banners Standard compiler target API 34; no ThinLTO flags. Mesa commit $SHORT_COMMIT; device validation pending."
+else
+  export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip baseline build using compiler target API 29. Mesa commit $SHORT_COMMIT; device validation pending."
+fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
 export DX29_MESA_SOURCE="$MESA_DIR"
@@ -97,6 +114,7 @@ PATCH_MANIFEST_SHA256="$(sha256sum "$ROOT_DIR/patches/series.txt" | awk '{print 
 {
   cat <<EOF
 Project: Dx29-Turnip
+Build profile: $DX29_BUILD_PROFILE
 Mesa repository: https://gitlab.freedesktop.org/mesa/mesa
 Mesa version: $MESA_VERSION
 Mesa commit: $ACTUAL_COMMIT
@@ -106,6 +124,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
