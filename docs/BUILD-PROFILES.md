@@ -9,6 +9,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `baseline-api29` | 29 | None beyond the repository's existing release build | Preserve the original Dx29 baseline. |
 | `banners-standard-api34` | 34 | None beyond the repository's existing release build | Isolate the compiler target API difference observed against Banners Standard. |
 | `performance-thinlto` | 34 | `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Separate performance experiment based on Banners-Turnip's published performance build recipe. |
+| `performance-api29-no-lto` | 29 | `-O3 -fno-plt`; no LTO | Isolate compiler optimization flags at the original API29 target after API34/ThinLTO showed worse frame pacing. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
