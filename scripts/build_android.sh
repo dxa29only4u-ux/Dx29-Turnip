@@ -5,17 +5,17 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MESA_DIR="$ROOT_DIR/work/mesa"
 BUILD_DIR="$ROOT_DIR/work/build-android-aarch64"
 INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
-NDK_VERSION="r29"
-ANDROID_API="28"
-PLATFORM_SDK_VERSION="36"
+NDK_VERSION="$ANDROID_NDK_VERSION"
+ANDROID_API="$ANDROID_API"
+PLATFORM_SDK_VERSION="$ANDROID_PLATFORM_SDK_VERSION"
 BUILD_JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)"
 
+if [[ -z "$NDK_VERSION" ]]; then NDK_VERSION="r29"; fi
+if [[ -z "$ANDROID_API" ]]; then ANDROID_API="28"; fi
+if [[ -z "$PLATFORM_SDK_VERSION" ]]; then PLATFORM_SDK_VERSION="36"; fi
 if [[ -n "$DX29_MESA_DIR" ]]; then MESA_DIR="$DX29_MESA_DIR"; fi
 if [[ -n "$DX29_BUILD_DIR" ]]; then BUILD_DIR="$DX29_BUILD_DIR"; fi
 if [[ -n "$DX29_INSTALL_DIR" ]]; then INSTALL_DIR="$DX29_INSTALL_DIR"; fi
-if [[ -n "$ANDROID_NDK_VERSION" ]]; then NDK_VERSION="$ANDROID_NDK_VERSION"; fi
-if [[ -n "$ANDROID_API" ]]; then ANDROID_API="$ANDROID_API"; fi
-if [[ -n "$ANDROID_PLATFORM_SDK_VERSION" ]]; then PLATFORM_SDK_VERSION="$ANDROID_PLATFORM_SDK_VERSION"; fi
 if [[ -n "$BUILD_JOBS_OVERRIDE" ]]; then BUILD_JOBS="$BUILD_JOBS_OVERRIDE"; fi
 
 if [[ ! -f "$MESA_DIR/meson.build" ]]; then
