@@ -1,22 +1,33 @@
 # Architecture
 
-## Intended flow
-1. Launcher starts and reads its own saved preferences.
-2. Capability layer collects Android version, ABI, supported graphics APIs where safely queryable, memory class, and device identifiers needed for diagnostics.
-3. Game integration layer checks whether the target package is installed and resolves its launch activity.
-4. Profile layer selects a user-approved configuration based on capabilities.
-5. Launch coordinator starts the game using supported Android intents and records launch diagnostics.
+## Product definition
+Dx29 Turnip is an Android **game launcher** for the NUNS 4 PC native Android port. It is not a custom GPU driver, driver installer, or system optimizer.
 
-## Modules (planned)
-- `device/`: capability detection; informational only.
-- `game/`: package detection and launch intent resolution.
-- `profiles/`: profile model, validation, persistence.
-- `diagnostics/`: logs and environment report.
-- `ui/`: launcher screens and settings.
+## Planned launch flow
+1. Start the launcher and load saved preferences.
+2. Inspect Android/device capabilities using public Android APIs.
+3. Check whether the target game package is installed.
+4. Resolve the launch activity using PackageManager.
+5. Show a clear state: ready, not installed, or integration not configured.
+6. Launch the game through its supported Android activity intent.
+7. Record launcher-side diagnostics without collecting private game data.
+
+## Planned modules
+- `app/ui/`: launcher screens and settings.
+- `app/game/`: package detection and launch intent resolution.
+- `app/device/`: device capability reporting.
+- `app/profiles/`: profile model, validation, and persistence.
+- `app/diagnostics/`: opt-in local diagnostic reports.
+
+The current project may keep these responsibilities in a small number of files until implementation grows; this is the target separation, not a claim that all modules already exist.
+
+## Game integration requirements
+The exact Android package name, launch activity, and any external configuration interface must be verified from the actual game build or reliable documentation. Do not guess identifiers or inject unsupported launch arguments.
 
 ## Design rules
-- Do not assume a specific SoC, GPU vendor, Android skin, or game package name.
-- Do not modify game data or system driver files.
-- Do not advertise a setting unless its effect is supported and testable.
-- Prefer reversible per-launcher preferences.
-- Keep device detection separate from game-specific behavior.
+- Do not hardcode a particular SoC, GPU, or Android vendor.
+- Detect device capabilities at runtime and treat unknown values safely.
+- Only expose settings whose effects are supported by the target game.
+- Keep launcher preferences reversible and local.
+- Do not edit system driver files, kernel parameters, or game assets.
+- Do not promise specific FPS improvements.
