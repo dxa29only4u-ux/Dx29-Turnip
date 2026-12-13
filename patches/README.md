@@ -20,8 +20,8 @@ The apply script supports:
 
 ## A6xx SYSMEM preference experiment
 
-`a6xx_prefer_sysmem.patch` is a controlled A/B experiment inspired by the public Banners-Turnip `force_sysmem_no_autotuner.patch`. Unlike the upstream example's unconditional return, this patch checks `info->chip == A6XX`: A6xx devices are forced to SYSMEM rendering while A7xx and newer continue using the normal autotuner. The aim is to measure whether this game's render-pass pattern benefits from SYSMEM rather than the default GMEM/SYSMEM selection.
+`a6xx_prefer_sysmem.py` is a controlled A/B experiment inspired by the public Banners-Turnip `force_sysmem_no_autotuner.patch`. It forces SYSMEM only when the detected chip generation is A6XX; A7XX and newer continue using the normal autotuner. The aim is to measure whether this game's render-pass pattern benefits from SYSMEM rather than the default GMEM/SYSMEM selection.
 
-This can increase memory bandwidth or reduce throughput on some workloads. No performance gain is assumed; retain only if device testing improves 1% low/frame pacing without visual errors or instability.
+This may increase memory bandwidth or reduce throughput on some workloads. No performance gain is assumed; retain only if device testing improves 1% low/frame pacing without visual errors or instability.
 
 Do not add speculative register values, GPU IDs, broad memory-policy overrides, or undocumented performance tweaks.
