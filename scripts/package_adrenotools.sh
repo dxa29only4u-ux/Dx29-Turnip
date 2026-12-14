@@ -47,6 +47,9 @@ ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROF
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-experiment" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -56,7 +59,7 @@ cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO (API29 experiment)"
-  export DX29_META_DESCRIPTION="Experimental build based on the tested Dx29-Turnip-Turbo-v0.1.1 source patch stack (A6xx D32S8 narrowing, PROFILED_IMM, PREEMPT_OPTIMIZE, vertex-stage uniform-work reimplementation, and A6xx small-loop unroll experiment). Changes only compiler/linker settings from the known-good Turbo baseline: Android compile API 29, -O3, -fno-plt, and ThinLTO (-flto=thin). The public Turbo v0.1.1 package remains unchanged. Runtime validation pending."
+  export DX29_META_DESCRIPTION="Experimental build based on the tested Dx29-Turnip-Turbo-v0.1.1 source patch stack with ThinLTO (-O3, -fno-plt, -flto=thin), plus an A6xx-only increase of NIR aggressive loop-unroll budget from 40 to 48. Regular unroll budget and other GPU generations remain unchanged. The public Turbo v0.1.1 package remains unchanged. Runtime validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (Turbo A6xx API29)"
   export DX29_META_DESCRIPTION="Experimental A6xx Turbo candidate based on the tested Dx29 Profiled IMM + Preemption API29 profile. Adds a vertex-stage NIR change that keeps uniform math out of the single-thread preamble while retaining preamble optimization for non-vertex stages. The public Faux123 v1.3.1 release notes do not publish the original patch series; this is an independently reviewed source reimplementation. A separate A6xx small-loop layout optimization is intentionally not included without source-level evidence. Compiler API 29, -O3 and -fno-plt without LTO. Runtime validation pending."
