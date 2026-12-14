@@ -17,6 +17,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation. |
 | `turbo-a6xx-api29` (small-loop experiment branch) | 29 | Turbo vertex change plus A6xx-only aggressive NIR loop-unroll cap of 40; normal cap remains 32 | Evaluate whether unrolling a few more analysis-approved small loops reduces branch overhead without harmful code-size or register-pressure regressions. |
 | `turbo-a6xx-thinlto-api29` | 29 | Turbo v0.1.1 source patch stack plus `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Isolate ThinLTO's effect on the already-tested Turbo source stack without changing the Android API target. |
+| `turbo/a6xx-thinlto-loop48-experiment` | 29 | ThinLTO Turbo stack plus A6xx-only aggressive NIR loop-unroll budget 48 (previously 40); normal budget remains 32 | Test whether a slightly higher eligible-loop unroll budget improves GPU shader execution without frame-pacing or code-size regressions. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -59,6 +60,6 @@ Branch `turbo/a6xx-small-loop-layout-experiment` is based on the successful Turb
 
 ## Turbo v0.1.1 ThinLTO experiment
 
-Branch `turbo/a6xx-thinlto-api29-experiment` starts from the source stack used for the tested Turbo v0.1.1 candidate. It does not add or remove any GPU-source patch. The only intended change is the compiler/linker recipe: Android API 29 with `-O3 -fno-plt -flto=thin` and linker `-flto=thin`.
+Branch `turbo/a6xx-thinlto-api29-experiment` starts from the source stack used for the tested Turbo v0.1.1 candidate. It does not add or remove any GPU-source patch. The only intended change is the compiler/linker recipe: Android API 29 with `-O3 -fno-plt -flto=thin` and linker `-flto=thin`. User testing found FPS and frame pacing effectively identical to Turbo v0.1.1, but input response improved.
 
-Compare against the known-good Turbo v0.1.1 using the same game scene and thermal conditions. Record average FPS, 1% low, frame pacing/stutter, rendering glitches, input response, and crashes. Reject the variant if frame pacing regresses even when average FPS or input response improves. This is an experiment, not a public release.
+Branch `turbo/a6xx-thinlto-loop48-experiment` uses that tested ThinLTO profile as its baseline and adds one isolated patch: it changes `max_unroll_iterations_aggressive` from 40 to 48 under the existing `compiler->gen == 6` guard. The regular unroll limit remains 32, and A7xx+ is untouched. The intent is to test whether a few more eligible small loops can be optimized without excessive shader code growth or register pressure. This is experimental; reject it if 1% low, frame pacing, glitches, input response or stability regress.
