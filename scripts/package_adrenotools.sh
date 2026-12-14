@@ -43,7 +43,13 @@ fi
 
 MESA_VERSION="$(head -n 1 "$MESA_DIR/VERSION" 2>/dev/null || echo unknown)"
 SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
-ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-uav-ubwc-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-A6xx-UAV-UBWC-Experiment.zip"
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1.zip"
+else
+  ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
