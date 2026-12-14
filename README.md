@@ -88,6 +88,17 @@ The expected benefit is less wasted pipeline/shader BO space and more reusable s
 
 Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Suballoc-Experiment.zip is a separate CI artifact. Keep the Loop48 build and Turbo v0.1.1 available for rollback.
 
+
+## Current comparison candidate — ThinLTO + NIR Loop40 + Suballoc Trim
+
+**Branch:** [turbo/a6xx-thinlto-loop40-suballoc-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-experiment)
+
+This variant keeps the Suballoc Trim patch from the Loop48 build but returns the A6xx aggressive NIR loop-unroll budget to 40. It does this by retaining `faux123_a6xx_small_loop_layout.py` (40) and omitting `turbo_a6xx_loop_unroll_48.py` (48) from the active patch series. The regular NIR unroll limit remains 32. ThinLTO API29, the Turbo v0.1.1 source stack, and the suballocation changes remain in place.
+
+The prior Loop48 + Suballoc build was reported as more stable. This Loop40 build is a separate A/B candidate to check whether returning the aggressive unroll cap to 40 preserves or further improves frame pacing. No performance outcome is assumed until it is tested.
+
+Artifact name: `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Experiment.zip`. The Loop48 + Suballoc branch remains unchanged for comparison.
+
 ## Main CI build
 
 The default `main` workflow builds Mesa Turnip for:
