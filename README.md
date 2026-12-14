@@ -70,35 +70,36 @@ This experiment was built successfully, then tested on-device and **not selected
 
 The branch and package naming are retained only as an experiment record. Do not use this build as the daily driver. Roll back to [`Dx29-Turnip-Turbo-v0.1.1.zip`](https://github.com/dxa29only4u-ux/Dx29-Turnip/releases/download/v0.1.0-a6xx-profiled-imm-preempt-api29/Dx29-Turnip-Turbo-v0.1.1.zip).
 
-## Current A6xx experimental baseline — Turbo v0.1.1 + ThinLTO + Loop48
+## Previous A6xx comparison candidate — ThinLTO + Loop48
 
-**Baseline branch:** [turbo/a6xx-thinlto-loop48-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop48-experiment)
+**Branch:** [turbo/a6xx-thinlto-loop48-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop48-experiment)
 
-This combines the tested Turbo v0.1.1 source patch stack with Android compile API 29, -O3 -fno-plt -flto=thin, linker -flto=thin, and the A6xx-only aggressive NIR loop-unroll budget of 48. The regular unroll budget remains 32. User testing reports that this Loop48 build is more stable; no new numeric FPS or 1% low figures were supplied. It is the parent baseline for the next isolated experiment, not a replacement for the public release.
+This earlier candidate combines the tested Turbo v0.1.1 source patch stack with Android compile API 29, -O3 -fno-plt -flto=thin, linker -flto=thin, and an A6xx-only aggressive NIR loop-unroll budget of 48. The regular unroll budget remains 32. It remains available as a comparison branch, but it is no longer the selected working base.
 
-The earlier [ThinLTO API29 candidate](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-api29-experiment) showed similar FPS and frame pacing to Turbo v0.1.1 with better input response. The Loop48 candidate retains that compiler setup and raises only the A6xx aggressive loop-unroll budget from 40 to 48.
+The earlier [ThinLTO API29 candidate](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-api29-experiment) showed similar FPS and frame pacing to Turbo v0.1.1 with better input response.
 
-## New experiment — pipeline/shader suballocation trim
+## Previous experiment — pipeline/shader suballocation trim
 
 **Branch:** [turbo/a6xx-thinlto-loop48-suballoc-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop48-suballoc-experiment)
 
-This branch starts from the user-selected Loop48 baseline and adds one separate memory-footprint experiment adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29). It trims the unused tail of pipeline and shader command-stream suballocations when the allocation is still at the suballocator's current tail, and aligns descriptor-size accounting with variable-count descriptor bindings. A6xx load-state reservations are preserved; the non-A6xx path avoids reserving load-state command space that it does not emit.
+This comparison branch was created from the earlier Loop48 candidate and adds one separate memory-footprint experiment adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29). It trims the unused tail of pipeline and shader command-stream suballocations when the allocation is still at the suballocator's current tail, and aligns descriptor-size accounting with variable-count descriptor bindings. A6xx load-state reservations are preserved; the non-A6xx path avoids reserving load-state command space that it does not emit.
 
 The expected benefit is less wasted pipeline/shader BO space and more reusable suballocator capacity, not a guaranteed FPS increase. The strongest published device evidence for the reference change is a memory-use fix on Adreno 830 during a large pipeline-compilation workload, not an Adreno 618 game benchmark. Runtime behavior on the target device remains to be tested. The rejected UAV UBWC experiment is not included.
 
 Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Suballoc-Experiment.zip is a separate CI artifact. Keep the Loop48 build and Turbo v0.1.1 available for rollback.
 
 
-## Current comparison candidate — ThinLTO + NIR Loop40 + Suballoc Trim
+## Current experimental base — ThinLTO + NIR Loop40 + Suballoc Trim
 
-**Branch:** [turbo/a6xx-thinlto-loop40-suballoc-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-experiment)
+**Base branch:** [turbo/a6xx-thinlto-loop40-suballoc-base](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-base)  
+**Build/test branch:** [turbo/a6xx-thinlto-loop40-suballoc-experiment](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-experiment)
 
-This variant keeps the Suballoc Trim patch from the Loop48 build but returns the A6xx aggressive NIR loop-unroll budget to 40. It does this by retaining `faux123_a6xx_small_loop_layout.py` (40) and omitting `turbo_a6xx_loop_unroll_48.py` (48) from the active patch series. The regular NIR unroll limit remains 32. ThinLTO API29, the Turbo v0.1.1 source stack, and the suballocation changes remain in place.
+This is the selected working baseline for the next A6xx Turbo experiments. It keeps the tested Turbo v0.1.1 source patch stack, ThinLTO API29 with `-O3 -fno-plt -flto=thin` and linker `-flto=thin`, the A6xx aggressive NIR loop-unroll budget at 40, regular loop-unroll budget at 32, and the pipeline/shader Suballoc Trim patch. The Loop48 override is not active.
 
-The prior Loop48 + Suballoc build was reported as more stable. This Loop40 build is a separate A/B candidate to check whether returning the aggressive unroll cap to 40 preserves or further improves frame pacing. No performance outcome is assumed until it is tested.
+The user tested this Loop40 + Suballoc combination and reported that it is more stable. No new numeric FPS or 1% low figures were supplied, so the baseline selection is based on the reported stability result rather than a claimed FPS gain. Future isolated patches should branch from `turbo/a6xx-thinlto-loop40-suballoc-base`; keep the Loop48 branches unchanged for comparison.
 
-Artifact name: `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Experiment.zip`. The Loop48 + Suballoc branch remains unchanged for comparison.
-
+The original experiment branch completed CI successfully, including Android ARM64 compilation, AdrenoTools ZIP packaging, and static package validation. The CI artifact is associated with [run #84](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49269980578). This experimental baseline does not replace the public Normal or Turbo releases.
+ 
 ## Main CI build
 
 The default `main` workflow builds Mesa Turnip for:
