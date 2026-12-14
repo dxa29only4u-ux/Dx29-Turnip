@@ -50,6 +50,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-experiment" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-suballoc-experiment" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Suballoc-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -83,6 +86,10 @@ elif [[ "$DX29_BUILD_PROFILE" == "banners-standard-api34" ]]; then
   export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip build matching the Banners Standard compiler target API 34; no ThinLTO flags. Mesa commit $SHORT_COMMIT; device validation pending."
 else
   export DX29_META_DESCRIPTION="Android ARM64 KGSL Turnip baseline build using compiler target API 29. Mesa commit $SHORT_COMMIT; device validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-suballoc-experiment" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO + A6xx Loop48 + Suballoc Trim"
+  export DX29_META_DESCRIPTION="Experimental build based on the user-selected ThinLTO + A6xx Loop48 baseline. Adds a source-checked Turnip pipeline/shader command-stream suballocation trim adapted from Droid-Deck Drivers PR #29. It makes unused tail space reusable where safe and aligns variable-count descriptor accounting; A6xx load-state CS reservations are preserved. This targets memory allocation footprint and pipeline creation, not a promised FPS uplift. Adreno 618 runtime validation pending."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
