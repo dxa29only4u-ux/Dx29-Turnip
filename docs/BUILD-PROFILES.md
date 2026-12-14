@@ -18,6 +18,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo-a6xx-api29` (small-loop experiment branch) | 29 | Turbo vertex change plus A6xx-only aggressive NIR loop-unroll cap of 40; normal cap remains 32 | Evaluate whether unrolling a few more analysis-approved small loops reduces branch overhead without harmful code-size or register-pressure regressions. |
 | `turbo-a6xx-thinlto-api29` | 29 | Turbo v0.1.1 source patch stack plus `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Isolate ThinLTO's effect on the already-tested Turbo source stack without changing the Android API target. |
 | `turbo/a6xx-thinlto-loop48-experiment` | 29 | ThinLTO Turbo stack plus A6xx-only aggressive NIR loop-unroll budget 48 (previously 40); normal budget remains 32 | Test whether a slightly higher eligible-loop unroll budget improves GPU shader execution without frame-pacing or code-size regressions. |
+| `turbo/a6xx-thinlto-loop48-suballoc-experiment` | 29 | User-selected ThinLTO + Loop48 baseline plus pipeline/shader command-stream suballocation trimming | Test whether trimming unused pipeline/shader BO tails reduces memory waste without affecting frame pacing or rendering correctness; no FPS gain is assumed. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -63,3 +64,9 @@ Branch `turbo/a6xx-small-loop-layout-experiment` is based on the successful Turb
 Branch `turbo/a6xx-thinlto-api29-experiment` starts from the source stack used for the tested Turbo v0.1.1 candidate. It does not add or remove any GPU-source patch. The only intended change is the compiler/linker recipe: Android API 29 with `-O3 -fno-plt -flto=thin` and linker `-flto=thin`. User testing found FPS and frame pacing effectively identical to Turbo v0.1.1, but input response improved.
 
 Branch `turbo/a6xx-thinlto-loop48-experiment` uses that tested ThinLTO profile as its baseline and adds one isolated patch: it changes `max_unroll_iterations_aggressive` from 40 to 48 under the existing `compiler->gen == 6` guard. The regular unroll limit remains 32, and A7xx+ is untouched. The intent is to test whether a few more eligible small loops can be optimized without excessive shader code growth or register pressure. This is experimental; reject it if 1% low, frame pacing, glitches, input response or stability regress.
+
+## ThinLTO + Loop48 suballocation experiment
+
+Branch turbo/a6xx-thinlto-loop48-suballoc-experiment is based on the user-reported more-stable turbo/a6xx-thinlto-loop48-experiment candidate. Its single additional transform is adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29): trim unused tail space from pipeline and shader command-stream BO suballocations, skip variable-count descriptor bindings in the allocation estimate, and avoid reserving A6xx load-state space on generations that do not emit it. A6xx retains its required load-state reservation.
+
+The expected effect is lower or more reusable allocation footprint during pipeline/shader creation. It is not an FPS optimization claim. The reference PR reported memory savings on Adreno 830 with a pipeline-heavy game; this does not establish a performance or stability result on Adreno 618. Compare against the unmodified Loop48 artifact and reject the candidate on any rendering, crash, 1% low, stutter, or input regression.
