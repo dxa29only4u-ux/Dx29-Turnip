@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -44,6 +44,9 @@ fi
 MESA_VERSION="$(head -n 1 "$MESA_DIR/VERSION" 2>/dev/null || echo unknown)"
 SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
 ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -51,7 +54,10 @@ trap 'rm -rf "$STAGE_DIR"' EXIT
 cp "$DRIVER" "$STAGE_DIR/libvulkan_freedreno.so"
 
 export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO (API29 experiment)"
+  export DX29_META_DESCRIPTION="Experimental build based on the tested Dx29-Turnip-Turbo-v0.1.1 source patch stack (A6xx D32S8 narrowing, PROFILED_IMM, PREEMPT_OPTIMIZE, vertex-stage uniform-work reimplementation, and A6xx small-loop unroll experiment). Changes only compiler/linker settings from the known-good Turbo baseline: Android compile API 29, -O3, -fno-plt, and ThinLTO (-flto=thin). The public Turbo v0.1.1 package remains unchanged. Runtime validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (Turbo A6xx API29)"
   export DX29_META_DESCRIPTION="Experimental A6xx Turbo candidate based on the tested Dx29 Profiled IMM + Preemption API29 profile. Adds a vertex-stage NIR change that keeps uniform math out of the single-thread preamble while retaining preamble optimization for non-vertex stages. The public Faux123 v1.3.1 release notes do not publish the original patch series; this is an independently reviewed source reimplementation. A separate A6xx small-loop layout optimization is intentionally not included without source-level evidence. Compiler API 29, -O3 and -fno-plt without LTO. Runtime validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" ]]; then
@@ -140,8 +146,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
-Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" ]] && echo "-flto=thin" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
