@@ -32,30 +32,39 @@ jobs:
             exit 1
           fi
 
-          mkdir -p source-assets target-assets
-          gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern "$SOURCE_ASSET*" --dir source-assets
-
-          SOURCE_ZIP="source-assets/$SOURCE_ASSET"
-          SOURCE_SHA="$SOURCE_ZIP.sha256"
-          SOURCE_INFO="$SOURCE_ZIP.build-info.txt"
-          test -s "$SOURCE_ZIP"
-          test -s "$SOURCE_SHA"
-          test -s "$SOURCE_INFO"
-          EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
-          echo "$EXPECTED_SHA  $SOURCE_ZIP" | sha256sum -c -
-          read -r SIDECAR_SHA _ < "$SOURCE_SHA"
-          [[ "$SIDECAR_SHA" == "$EXPECTED_SHA" ]] || { echo "Sidecar checksum mismatch." >&2; exit 1; }
-          unzip -t "$SOURCE_ZIP" >/dev/null
-
+          mkdir -p source-assets target-assets existing-target
           TARGET_ZIP="target-assets/$TARGET_ASSET"
           TARGET_SHA="$TARGET_ZIP.sha256"
           TARGET_INFO="$TARGET_ZIP.build-info.txt"
-          cp "$SOURCE_ZIP" "$TARGET_ZIP"
-          cp "$SOURCE_INFO" "$TARGET_INFO"
-          (cd target-assets && sha256sum "$(basename "$TARGET_ZIP")" > "$(basename "$TARGET_SHA")")
-          unzip -t "$TARGET_ZIP" >/dev/null
 
+          if gh release view "$TARGET_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fxq "$TARGET_ASSET"; then
+            echo "Turbo asset already exists in the combined release; verifying it."
+            gh release download "$TARGET_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$TARGET_ASSET" --dir existing-target
+            EXISTING_ZIP="existing-target/$TARGET_ASSET"
+            EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
+            echo "$EXPECTED_SHA  $EXISTING_ZIP" | sha256sum -c -
+            unzip -t "$EXISTING_ZIP" >/dev/null
+          else
+            gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$SOURCE_ASSET*" --dir source-assets
+
+            SOURCE_ZIP="source-assets/$SOURCE_ASSET"
+            SOURCE_SHA="$SOURCE_ZIP.sha256"
+            SOURCE_INFO="$SOURCE_ZIP.build-info.txt"
+            test -s "$SOURCE_ZIP"
+            test -s "$SOURCE_SHA"
+            test -s "$SOURCE_INFO"
+            EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
+            echo "$EXPECTED_SHA  $SOURCE_ZIP" | sha256sum -c -
+            read -r SIDECAR_SHA _ < "$SOURCE_SHA"
+            [[ "$SIDECAR_SHA" == "$EXPECTED_SHA" ]] || { echo "Sidecar checksum mismatch." >&2; exit 1; }
+            unzip -t "$SOURCE_ZIP" >/dev/null
+
+            cp "$SOURCE_ZIP" "$TARGET_ZIP"
+            cp "$SOURCE_INFO" "$TARGET_INFO"
+            (cd target-assets && sha256sum "$(basename "$TARGET_ZIP")" > "$(basename "$TARGET_SHA")")
+            unzip -t "$TARGET_ZIP" >/dev/null
+          fi
           cat > RELEASE_NOTES.md <<'DX29_NOTES'
           # Dx29-Turnip-Experimental
 
@@ -103,7 +112,9 @@ jobs:
           grep -Fxq "Dx29-Turnip.v0.1.0.zip" target-assets/asset-list.txt
           grep -Fxq "$TARGET_ASSET" target-assets/asset-list.txt
 
-          gh release delete "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          if gh release view "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          fi
           echo "Combined release updated: $TARGET_TAG"
           echo "Normal asset: Dx29-Turnip.v0.1.0.zip"
           echo "Turbo asset: $TARGET_ASSET"
