@@ -4,5 +4,4 @@ patches/a6xx_profiled_imm_autotune.py
 patches/a6xx_preempt_optimize.py
 patches/faux123_vertex_uniform_parallel.py
 patches/faux123_a6xx_small_loop_layout.py
-patches/turbo_a6xx_loop_unroll_48.py
 patches/a6xx_pipeline_suballoc_trim.py
