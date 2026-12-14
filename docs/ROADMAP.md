@@ -39,4 +39,4 @@
 - [ ] Publish source commit, tool versions, licenses, metadata, and checksums.
 - [ ] Add release notes and rollback guidance.
 
-**Current status:** the Normal and Turbo experimental packages have passed device testing in the reported Adreno 618 workload. The follow-up A6xx storage-image UBWC branch is an isolated build candidate; its physical-device rendering correctness and performance are not yet validated.
+**Current status:** the Normal and Turbo v0.1.1 packages have passed device testing in the reported Adreno 618 workload. The follow-up A6xx storage-image UBWC experiment built and passed static package validation, but was rejected after device testing: input response felt better while frame pacing became unstable. It is not part of the recommended variants; Turbo v0.1.1 remains the stable baseline.
