@@ -22,3 +22,9 @@ Do not add speculative register values, GPU IDs, broad memory-policy overrides, 
 ## ThinLTO A6xx loop48 experiment
 
 The follow-up branch `turbo/a6xx-thinlto-loop48-experiment` starts from the user-tested ThinLTO API29 Turbo stack. It changes only the existing A6xx aggressive NIR loop-unroll cap from 40 to 48, retaining the `compiler->gen == 6` guard. The regular unroll limit stays 32. This may increase shader code size or register pressure; no performance gain is assumed. The patch is source-checked and covered by unit tests. Keep it experimental until physically tested.
+
+## Pipeline/shader suballocation trim experiment
+
+Branch turbo/a6xx-thinlto-loop48-suballoc-experiment is based on the user-selected ThinLTO + Loop48 build and adds only a6xx_pipeline_suballoc_trim.py. The transform is adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29), which addresses oversized Turnip pipeline/shader command-stream suballocations.
+
+The transform makes the emitted command-stream tail reusable only when its allocation is still the suballocator's current tail, and skips variable-count descriptor bindings in the command-size estimate. It preserves A6xx load-state space because A6xx emits that state; the reservation is omitted on later generations that do not emit it. It is source-checked and unit-tested. This targets memory allocation behavior and pipeline construction, not direct shader throughput. The reference PR's in-device validation was on Adreno 830 / Detroit: Become Human; no Adreno 618 result is claimed. Keep it experimental until it passes CI and physical-device tests.
