@@ -1,4 +1,4 @@
-name: Publish Dx29 Turbo A6xx Small-Loop Pre-release
+name: Consolidate Dx29 Experimental Release
 
 on:
   push:
@@ -9,167 +9,99 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: write
 
 jobs:
-  publish-tested-small-loop:
-    name: Publish exact tested Turbo A6xx Small-Loop artifact
+  consolidate-release:
+    name: Put Normal and Turbo variants in one release
     runs-on: ubuntu-24.04
     steps:
-      - name: Download and verify the tested CI artifact
+      - name: Move Turbo asset and update the combined release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          TESTED_RUN_ID: "49235566690"
-          TESTED_SHA: "6dfcc86c57baad730ddf842a58dac405cd8d1178"
-          ARTIFACT_NAME: "dx29-turnip-baseline-api29-cad5ef5553b83009f6e5c805011b653bd72a46db"
-          EXPECTED_DRIVER_SHA256: "fc8f96a4dd821ce9bc93ddd32449783ec520ac9f505cb50f985721a275291fa8"
-          TAG_NAME: "v0.1.1-a6xx-small-loop"
-          ASSET_NAME: "Dx29-Turnip-Turbo-A6XX-SmallLoop-v0.1.1.zip"
+          SOURCE_TAG: v0.1.1-a6xx-small-loop
+          TARGET_TAG: v0.1.0-a6xx-profiled-imm-preempt-api29
+          SOURCE_ASSET: Dx29-Turnip-Turbo-A6XX-SmallLoop-v0.1.1.zip
+          TARGET_ASSET: Dx29-Turnip-Turbo-v0.1.1.zip
         run: |
           set -euo pipefail
 
-          mkdir -p source-artifact release-assets
-          gh run download "$TESTED_RUN_ID" \
-            --repo "$GITHUB_REPOSITORY" \
-            --name "$ARTIFACT_NAME" \
-            --dir source-artifact
-
-          mapfile -t SOURCE_ZIPS < <(find source-artifact -maxdepth 3 -type f -name '*.zip' -print)
-          if [[ "${#SOURCE_ZIPS[@]}" -ne 1 ]]; then
-            echo "Expected exactly one driver ZIP; found ${#SOURCE_ZIPS[@]}" >&2
-            find source-artifact -maxdepth 3 -type f -print >&2
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "RELEASE_TOKEN is empty or unavailable." >&2
             exit 1
           fi
 
-          SOURCE_ZIP="${SOURCE_ZIPS[0]}"
-          SOURCE_SHA="${SOURCE_ZIP}.sha256"
-          SOURCE_INFO="${SOURCE_ZIP}.build-info.txt"
+          mkdir -p source-assets target-assets
+          gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$SOURCE_ASSET*" --dir source-assets
+
+          SOURCE_ZIP="source-assets/$SOURCE_ASSET"
+          SOURCE_SHA="$SOURCE_ZIP.sha256"
+          SOURCE_INFO="$SOURCE_ZIP.build-info.txt"
           test -s "$SOURCE_ZIP"
           test -s "$SOURCE_SHA"
           test -s "$SOURCE_INFO"
-          (cd "$(dirname "$SOURCE_ZIP")" && sha256sum -c "$(basename "$SOURCE_SHA")")
+          EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
+          echo "$EXPECTED_SHA  $SOURCE_ZIP" | sha256sum -c -
+          sha256sum -c "$SOURCE_SHA"
           unzip -t "$SOURCE_ZIP" >/dev/null
 
-          OUT_ZIP="release-assets/$ASSET_NAME"
-          OUT_INFO="$OUT_ZIP.build-info.txt"
-          OUT_SHA="$OUT_ZIP.sha256"
-
-          python3 - "$SOURCE_ZIP" "$OUT_ZIP" "$SOURCE_INFO" "$OUT_INFO" "$EXPECTED_DRIVER_SHA256" <<'PY'
-          import hashlib
-          import json
-          import sys
-          import zipfile
-          from pathlib import Path
-
-          source_zip, output_zip, source_info, output_info, expected_driver_sha = sys.argv[1:]
-          source_zip = Path(source_zip)
-          output_zip = Path(output_zip)
-          source_info = Path(source_info)
-          output_info = Path(output_info)
-
-          required_patches = (
-              "patches/mr46926_d32s8_narrow.py",
-              "patches/a6xx_profiled_imm_autotune.py",
-              "patches/a6xx_preempt_optimize.py",
-              "patches/faux123_vertex_uniform_parallel.py",
-              "patches/faux123_a6xx_small_loop_layout.py",
-          )
-
-          with zipfile.ZipFile(source_zip, "r") as package:
-              if set(package.namelist()) != {"libvulkan_freedreno.so", "meta.json"}:
-                  raise SystemExit(f"Unexpected package entries: {package.namelist()}")
-              driver = package.read("libvulkan_freedreno.so")
-              metadata = json.loads(package.read("meta.json"))
-
-          driver_sha = hashlib.sha256(driver).hexdigest()
-          if driver_sha != expected_driver_sha:
-              raise SystemExit(f"Driver binary digest mismatch: {driver_sha}")
-
-          build_info = source_info.read_text(encoding="utf-8")
-          missing = [patch for patch in required_patches if patch not in build_info]
-          if missing:
-              raise SystemExit(f"Patch manifest does not contain expected Turbo stack: {missing}")
-
-          metadata["name"] = "Dx29 Turnip Mesa 27.0.0-devel (Turbo A6xx Small-Loop API29)"
-          metadata["description"] = (
-              "Experimental A6xx Turbo source-patch stack: A6xx D32S8 narrowing, "
-              "PROFILED_IMM autotuning, PREEMPT_OPTIMIZE, vertex-stage uniform-math "
-              "parallelization reimplementation, and an A6xx-only aggressive small-loop "
-              "unroll cap of 40 (the normal cap remains 32). Compiler target API 29. "
-              "This exact tested driver binary was compiled with the baseline-api29 "
-              "compiler profile, with no additional -O3/-fno-plt flags. User-reported "
-              "runtime result: average 30-31 FPS, 1% low 26 FPS, smoother and consistent "
-              "frame pacing, no graphics glitches or crashes, and unchanged input response. "
-              "Device-specific experimental build."
-          )
-
-          with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as package:
-              package.writestr("libvulkan_freedreno.so", driver)
-              package.writestr("meta.json", json.dumps(metadata, indent=2) + "\n")
-
-          build_info = build_info.replace(
-              "Build profile: baseline-api29",
-              "Build profile: baseline-api29 (compiler profile)"
-          )
-          build_info = build_info.replace(
-              "Build status: compiled; static artifact validation passed; device runtime validation pending",
-              "Build status: compiled; static artifact validation passed; user-reported device runtime validation completed"
-          )
-          build_info += (
-              "\nRelease variant: Turbo A6xx Small-Loop v0.1.1\n"
-              "Source optimization stack: A6xx D32S8 narrowing; PROFILED_IMM; PREEMPT_OPTIMIZE; "
-              "vertex-stage uniform-math parallelization reimplementation; "
-              "A6xx-only aggressive NIR loop-unroll cap 40 (normal cap remains 32).\n"
-              "Compiler profile note: this exact tested binary used baseline-api29 compiler settings; "
-              "no additional -O3/-fno-plt flags were applied.\n"
-              "User-reported runtime validation: average FPS 30-31; 1% low 26 FPS; stutter felt "
-              "smoother and consistent; no graphics glitches; input response unchanged; "
-              "no crashes or other problems.\n"
-              f"Driver library SHA-256: {driver_sha}\n"
-          )
-          output_info.write_text(build_info, encoding="utf-8")
-
-          with zipfile.ZipFile(output_zip, "r") as package:
-              bad = package.testzip()
-              if bad:
-                  raise SystemExit(f"Output package CRC error: {bad}")
-              packaged_driver = package.read("libvulkan_freedreno.so")
-          if hashlib.sha256(packaged_driver).hexdigest() != expected_driver_sha:
-              raise SystemExit("Output package changed the tested driver binary")
-          PY
-
-          sha256sum "$OUT_ZIP" > "$OUT_SHA"
-          unzip -t "$OUT_ZIP" >/dev/null
-          test -s "$OUT_INFO"
-          test -s "$OUT_SHA"
-
-          if [[ -z "$RELEASE_TOKEN" ]]; then
-            echo "RELEASE_TOKEN secret is empty or unavailable." >&2
-            exit 1
-          fi
-          export GH_TOKEN="$RELEASE_TOKEN"
-
-          if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG_NAME already exists; refusing to overwrite it." >&2
-            exit 1
-          fi
+          TARGET_ZIP="target-assets/$TARGET_ASSET"
+          TARGET_SHA="$TARGET_ZIP.sha256"
+          TARGET_INFO="$TARGET_ZIP.build-info.txt"
+          cp "$SOURCE_ZIP" "$TARGET_ZIP"
+          cp "$SOURCE_INFO" "$TARGET_INFO"
+          (cd target-assets && sha256sum "$(basename "$TARGET_ZIP")" > "$(basename "$TARGET_SHA")")
+          unzip -t "$TARGET_ZIP" >/dev/null
 
           cat > RELEASE_NOTES.md <<'DX29_NOTES'
-          Experimental prerelease for the Turbo A6xx Small-Loop variant.
+          # Dx29-Turnip-Experimental
 
-          Includes the tested A6xx patch stack and the Small-Loop experiment. The ZIP build-info sidecar records the compiler profile and the reported device test results.
+          Two experimental Android ARM64 / KGSL Turnip variants are included in this release.
+
+          ## Normal
+
+          **File:** `Dx29-Turnip.v0.1.0.zip`
+
+          **Patches**
+          - A6xx D32S8 narrowing (Mesa MR 46926 workaround).
+          - `PROFILED_IMM` autotuning on A6xx.
+          - `PREEMPT_OPTIMIZE` on A6xx.
+
+          **Reported test:** Average 30–31 FPS, 1% low 25 FPS, no noticeable stutter or graphics glitches; input response felt improved compared with the preceding profile.
+
+          ## Turbo
+
+          **File:** `Dx29-Turnip-Turbo-v0.1.1.zip`
+
+          **Includes all Normal patches, plus**
+          - Vertex-stage uniform-math parallelization reimplementation: movable vertex ALU work is kept out of the per-draw NIR preamble while other shader-stage eligibility remains intact.
+          - A6xx-only small-loop experiment: raises NIR's aggressive loop-unroll cap from 32 to 40; the normal loop cap remains 32. This is a Dx29 experiment inspired by the public Faux123 v1.3.1 note, not a claim to reproduce its unpublished patch exactly.
+
+          **Reported test:** Average 30–31 FPS, 1% low 26 FPS, smoother and consistent frame pacing, no reported graphics glitches or crashes, and unchanged input response.
+
+          ## Build and compatibility
+
+          - Mesa 27.0.0-devel, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
+          - Android NDK r29; Android compiler target API 29; package minimum API 29.
+          - Adreno 6xx-focused experimental tuning; compatibility and performance may vary by device and workload.
+          - The Turbo ZIP retains the exact driver binary from the runtime-tested Small-Loop build. Its build-info sidecar records the compiler profile used.
+
+          Both variants are experimental. Keep a known-good driver available before switching.
           DX29_NOTES
 
-          gh release create "$TAG_NAME" \
-            "$OUT_ZIP" "$OUT_SHA" "$OUT_INFO" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$TESTED_SHA" \
-            --title "Dx29 Turnip — Turbo A6xx Small-Loop v0.1.1" \
-            --prerelease \
-            --notes-file RELEASE_NOTES.md
+          gh release upload "$TARGET_TAG" "$TARGET_ZIP" "$TARGET_SHA" "$TARGET_INFO" \
+            --repo "$GITHUB_REPOSITORY" --clobber
 
-          echo "Published release: $TAG_NAME"
-          echo "Asset: $ASSET_NAME"
-          sha256sum "$OUT_ZIP"
+          gh release edit "$TARGET_TAG" --repo "$GITHUB_REPOSITORY" \
+            --title "Dx29-Turnip-Experimental" --notes-file RELEASE_NOTES.md
+
+          gh release view "$TARGET_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '.assets[].name' > target-assets/asset-list.txt
+          grep -Fxq "Dx29-Turnip.v0.1.0.zip" target-assets/asset-list.txt
+          grep -Fxq "$TARGET_ASSET" target-assets/asset-list.txt
+
+          gh release delete "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+          echo "Combined release updated: $TARGET_TAG"
+          echo "Normal asset: Dx29-Turnip.v0.1.0.zip"
+          echo "Turbo asset: $TARGET_ASSET"
