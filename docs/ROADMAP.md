@@ -14,7 +14,7 @@
 
 ## Phase 2 — Build and packaging
 - [x] Exact full-SHA Mesa checkout.
-- [x] Strict ordered patch manifest (currently empty).
+- [x] Strict ordered patch manifest with separately maintained experimental A6xx/Turbo patch stacks.
 - [x] Android cross-build pipeline.
 - [x] AdrenoTools packaging and SHA-256 output.
 - [x] Diagnose and correct the SDK NDK alias mismatch (r27d was initially selected instead of r29).
@@ -39,4 +39,4 @@
 - [ ] Publish source commit, tool versions, licenses, metadata, and checksums.
 - [ ] Add release notes and rollback guidance.
 
-**Current status:** first Android ARM64 Turnip package successfully built and statically validated in CI. Physical-device runtime compatibility remains untested.
+**Current status:** the Normal and Turbo experimental packages have passed device testing in the reported Adreno 618 workload. The follow-up A6xx storage-image UBWC branch is an isolated build candidate; its physical-device rendering correctness and performance are not yet validated.
