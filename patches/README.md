@@ -28,3 +28,9 @@ The follow-up branch `turbo/a6xx-thinlto-loop48-experiment` starts from the user
 Branch turbo/a6xx-thinlto-loop48-suballoc-experiment is based on the user-selected ThinLTO + Loop48 build and adds only a6xx_pipeline_suballoc_trim.py. The transform is adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29), which addresses oversized Turnip pipeline/shader command-stream suballocations.
 
 The transform makes the emitted command-stream tail reusable only when its allocation is still the suballocator's current tail, and skips variable-count descriptor bindings in the command-size estimate. It preserves A6xx load-state space because A6xx emits that state; the reservation is omitted on later generations that do not emit it. It is source-checked and unit-tested. This targets memory allocation behavior and pipeline construction, not direct shader throughput. The reference PR's in-device validation was on Adreno 830 / Detroit: Become Human; no Adreno 618 result is claimed. Keep it experimental until it passes CI and physical-device tests.
+
+## ThinLTO + Loop40 + suballocation trim comparison
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` retains the user-tested ThinLTO API29 Turbo stack, the A6xx Loop40 patch `faux123_a6xx_small_loop_layout.py`, and pipeline/shader suballocation trimming. It deliberately omits `turbo_a6xx_loop_unroll_48.py` from `series.txt`, so the aggressive A6xx NIR unroll budget stays at 40. The regular budget remains 32.
+
+This branch exists to compare Loop40 against the prior Loop48 + Suballoc build while keeping the suballocation patch constant. The Loop48 branch is retained unchanged. No runtime result is assumed before device testing.
