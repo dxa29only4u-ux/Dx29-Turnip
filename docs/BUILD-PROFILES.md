@@ -17,6 +17,7 @@ The Android package metadata minimum API remains 29 for every profile. The compi
 | `a6xx-profiled-autotune-api29` | 29 | `-O3 -fno-plt`; no LTO; D32S8 narrowing plus A6xx-only `profiled` GMEM/SYSMEM autotuning default | Test adaptive per-render-pass timing selection against the measured SYSMEM preference. |
 | `a6xx-profiled-preempt-api29` | 29 | Same as above plus conditional `PREEMPT_OPTIMIZE` default for A6xx | Test Mesa's adaptive GPU preemption-latency mitigation on top of profiled GMEM/SYSMEM selection. |
 | `a6xx-profiled-imm-preempt-api29` | 29 | Same as above, but uses `PROFILED_IMM` rather than `PROFILED` | Test whether early per-render-pass mode locking reduces random selection variance without harming scene transitions. |
+| `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation; small-loop patch intentionally excluded until source code is verifiable. |
 
 ## A6xx patch experiment
 
@@ -44,3 +45,9 @@ Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE`
 ## CI
 
 Pushes to `main` build the baseline profile. The experiment branches select their named profiles automatically; `experiment/a6xx-d32s8-narrow-api29` selects `performance-api29-no-lto` and includes the A6xx patch above.
+
+## Turbo A6xx source experiment
+
+Branch `turbo/faux123-v1.3.1-a6xx-build` is based on the tested A6xx Profiled IMM + Preemption profile. It adds a fail-closed patch to `ir3_nir.c` that skips `ir3_nir_opt_preamble` only for vertex shaders. Other shader stages keep the existing preamble optimization, and all later preamble lowering remains enabled. This moves eligible uniform arithmetic from the single-thread vertex preamble into the vertex shader body; it may increase per-vertex ALU work, so performance must be measured in the target game. Unit tests cover the source transformation and CI compiles the patched Mesa tree.
+
+The public Faux123 v1.3.1 release notes also mention an Adreno 6xx small-loop branch-layout optimization, but do not publish its implementation. It is deliberately not approximated by generic loop-unrolling changes. See `docs/TURBO-A6XX-PORT.md` for scope and validation policy.
