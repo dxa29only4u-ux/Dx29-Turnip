@@ -2,23 +2,37 @@
 
 ## Scope
 
-This branch starts from the tested Dx29 **A6xx Profiled IMM + Preemption API29**
-source profile and keeps its existing Dx29 patch series intact. The Turbo
-vertex optimization now targets the compiler cost model rather than skipping
-the entire vertex preamble pass.
+This experiment branch starts from the last device-tested Dx29 Turbo candidate
+(commit `fde54f0e9904d829b2d1d45cb781964266ed0bbf`) and retains the tested
+A6xx Profiled IMM + Preemption base plus the existing Turbo vertex-stage
+optimization.
 
-- Only movable vertex-stage ALU instructions receive zero preamble-hoisting
-  cost, keeping their uniform arithmetic in the vertex shader body.
-- UBO/SSBO and other intrinsic costs retain Mesa's existing model; this keeps
-  eligible loads and other preamble work available.
-- Fragment, compute, and other non-vertex stages retain the original cost model.
-- Preamble construction, UBO lowering, push constants, and later preamble
-  lowering remain enabled.
+- Vertex-stage ALU instructions are kept out of the per-draw NIR preamble;
+  eligible loads and non-vertex shader stages retain Mesa's existing cost model.
+- An additional A6xx-only loop experiment raises NIR's *aggressive* loop
+  unroll iteration cap from its normal default of 32 to 40.
+- The normal loop-unroll cap remains 32.
+- Adreno 7xx/8xx do not receive the new loop setting.
+- The build profile, package metadata, and Normal release remain separate.
 
-This is a narrower source reimplementation of the v1.3.1 release-note behavior:
-uniform vertex arithmetic is moved from one per-draw preamble execution into
-vertex shader invocations. The private Faux123 patch series is not available
-in its public repository, so this is not represented as a byte-for-byte port.
+The Faux123 v1.3.1 public release note says small Adreno 6xx shader loops are
+laid out with fewer branches, but does not publish the patch or algorithm. The
+loop change here is therefore an independently reviewable experiment inspired
+by that stated result, **not a byte-for-byte or verified exact port**.
+
+## Why this loop experiment is narrow
+
+Mesa's NIR loop-unroll pass only uses
+`max_unroll_iterations_aggressive` for loops that its analysis identifies as
+able to pipeline indirect loads or whose control flow becomes constant after
+unrolling. This patch sets that aggressive cap to 40 only when
+`compiler->gen == 6`; it does not raise the ordinary loop limit for every
+shader or every Adreno generation.
+
+The value 40 is a conservative experiment chosen by Dx29, not a value claimed
+to come from Faux123. Unrolling more iterations can reduce loop branches but
+can also enlarge generated shader code and increase register pressure. Device
+testing must decide whether the tradeoff is beneficial.
 
 ## Cache audit
 
@@ -31,27 +45,27 @@ duplicate cache layers rather than reproduce a verified upstream fix.
 
 ## Validation gates
 
-1. Python unit tests verify the source transform, exact-one-anchor behavior,
-   vertex/ALU-only gate, idempotence, duplicate rejection, and fail-closed behavior.
-2. The Mesa source patcher verifies the expected callback anchor and persisted
-   marker.
+1. Python unit tests verify both source transforms, exact-one-anchor behavior,
+   the vertex/ALU-only and Adreno-6xx-only guards, idempotence, duplicate
+   rejection, NIR option availability, and fail-closed behavior.
+2. The Mesa patcher verifies the expected source anchors and persisted markers.
 3. CI compiles the complete Android ARM64 Turnip library from the pinned Mesa
-   commit with the whole Dx29 patch stack.
+   commit with the full Dx29 patch stack.
 4. The package validator checks ZIP integrity, AdrenoTools metadata, ELF64
-   AArch64 shared-library type, and SHA-256 sidecar.
+   AArch64 shared-library type, and the SHA-256 sidecar.
 
 A successful compile and static package validation do not prove runtime
 correctness or a performance gain. Physical-device testing must check Vulkan
-loading, rendering correctness, stability, frame pacing, and input latency.
+loading, rendering correctness, stability, frame pacing, input latency, and
+shader compilation/cache behavior. Compare against the immediately preceding
+Turbo build using repeated runs of the same workload.
 
-## Intentionally not included
+## Other v1.3.1 items intentionally excluded
 
-The v1.3.1 release also mentions a separate Adreno 6xx small-loop branch-layout
-optimization. The public release notes describe its effect but do not publish
-the implementation. This branch does **not** fake that change by enabling
-generic loop unrolling or making an unverified compiler edit. It remains
-excluded until an exact, reviewable implementation and suitable regression
-tests are available.
+A7xx/8xx-only items (instancing, high-word multiply, tighter loop layout,
+cheaper sine/cosine, cached CPU-written buffers, and tiled/direct rendering
+selection) are excluded from this A6xx profile.
 
-Adreno 7xx/8xx-only items (instancing, high-word multiply, sin/cos, cached CPU
-buffers, tiled/direct rendering selection) are excluded from this A6xx profile.
+The public v1.3.1 release also contains upstream bug fixes and cache behavior
+changes; these are not represented as ported unless they are separately
+audited and included in this repository's patch series.
