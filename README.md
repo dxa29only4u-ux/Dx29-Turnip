@@ -76,7 +76,7 @@ The branch and package naming are retained only as an experiment record. Do not 
 
 This candidate keeps the Turbo v0.1.1 source patch stack unchanged and changes only compiler/linker settings: Android compile API 29, `-O3 -fno-plt -flto=thin`, and linker `-flto=thin`. It is intended to test whether ThinLTO improves frame pacing or CPU-side driver overhead without changing the GPU algorithms.
 
-The generated package will be named `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip`. It is a separate test artifact, not a replacement for the public Turbo v0.1.1 release. Runtime validation is pending; retain Turbo v0.1.1 as the rollback option.
+The generated package will be named `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip`. It is a separate test artifact, not a replacement for the public Turbo v0.1.1 release. On-device testing found average FPS, 1% low and frame pacing effectively identical to Turbo v0.1.1, with better input response. The next isolated candidate is [`turbo/a6xx-thinlto-loop48-experiment`](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop48-experiment): it retains ThinLTO and raises only the A6xx aggressive NIR loop-unroll budget from 40 to 48. The regular unroll budget and other GPU generations are unchanged. Runtime validation of this new candidate is pending; retain the tested ThinLTO build and Turbo v0.1.1 as rollback options.
 
 ## Main CI build
 
