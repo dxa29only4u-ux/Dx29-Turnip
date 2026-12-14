@@ -158,6 +158,22 @@ def insert_before(source: str, anchor: str, addition: str,
     return result
 
 
+def insert_after(source: str, anchor: str, addition: str,
+                 marker: str, description: str) -> str:
+    if source.count(marker) == 1 and source.count(anchor) == 1:
+        return source
+    if source.count(anchor) != 1 or marker in source:
+        raise SystemExit(
+            f"A6xx suballoc trim: expected one clean anchor for {description}"
+        )
+    result = source.replace(anchor, anchor + addition, 1)
+    if result.count(marker) != 1:
+        raise SystemExit(
+            f"A6xx suballoc trim: post-write verification failed for {description}"
+        )
+    return result
+
+
 def apply_to_sources(sources: dict[str, str]) -> dict[str, str]:
     missing = set(FILES) - set(sources)
     if missing:
@@ -204,11 +220,11 @@ tu_append_executable(struct tu_pipeline *pipeline,""",
         "tu_pipeline_trim_cs(struct tu_device *dev,",
         "pipeline trim helper",
     )
-    pipeline = replace_exact(
+    pipeline = insert_after(
         pipeline,
         "   tu_pipeline_builder_emit_state<CHIP>(builder, *pipeline);\n",
-        "   tu_pipeline_builder_emit_state<CHIP>(builder, *pipeline);\n"
         "   tu_pipeline_trim_cs(builder->device, *pipeline);\n",
+        "tu_pipeline_trim_cs(builder->device, *pipeline);",
         "graphics pipeline trim call",
     )
     pipeline = replace_exact(
@@ -253,10 +269,8 @@ def main() -> int:
         if patched[key] != sources[key]:
             path.write_text(patched[key], encoding="utf-8")
 
-    # Verify persisted state and ensure the change remains isolated.
     persisted = {key: path.read_text(encoding="utf-8") for key, path in FILES.items()}
-    verified = apply_to_sources(persisted)
-    if verified != persisted:
+    if apply_to_sources(persisted) != persisted:
         raise SystemExit("A6xx suballoc trim: persisted-state verification failed")
 
     print(
