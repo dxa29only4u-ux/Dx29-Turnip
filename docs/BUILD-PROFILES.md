@@ -10,14 +10,14 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `banners-standard-api34` | 34 | None beyond the repository's existing release build | Isolate the compiler target API difference observed against Banners Standard. |
 | `performance-thinlto` | 34 | `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Separate performance experiment based on Banners-Turnip's published performance build recipe. |
 | `performance-api29-no-lto` | 29 | `-O3 -fno-plt`; no LTO | Keep the API29 target while isolating the compiler optimization flags. |
-
-The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
-
 | `a6xx-d32s8-narrow-api29` | 29 | `-O3 -fno-plt`; no LTO; Mesa MR 46926 A6xx D32S8 workaround narrowing | Best-tested A6xx profile before render-mode A/B experiments. |
 | `a6xx-profiled-autotune-api29` | 29 | `-O3 -fno-plt`; no LTO; D32S8 narrowing plus A6xx-only `profiled` GMEM/SYSMEM autotuning default | Test adaptive per-render-pass timing selection against the measured SYSMEM preference. |
 | `a6xx-profiled-preempt-api29` | 29 | Same as above plus conditional `PREEMPT_OPTIMIZE` default for A6xx | Test Mesa's adaptive GPU preemption-latency mitigation on top of profiled GMEM/SYSMEM selection. |
 | `a6xx-profiled-imm-preempt-api29` | 29 | Same as above, but uses `PROFILED_IMM` rather than `PROFILED` | Test whether early per-render-pass mode locking reduces random selection variance without harming scene transitions. |
-| `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation; small-loop patch intentionally excluded until source code is verifiable. |
+| `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation. |
+| `turbo-a6xx-api29` (small-loop experiment branch) | 29 | Turbo vertex change plus A6xx-only aggressive NIR loop-unroll cap of 40; normal cap remains 32 | Evaluate whether unrolling a few more analysis-approved small loops reduces branch overhead without harmful code-size or register-pressure regressions. |
+
+The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
 ## A6xx patch experiment
 
@@ -31,7 +31,9 @@ Branch `experiment/a6xx-profiled-autotune-api29` starts from the tested D32S8-na
 
 ## A6xx profiled-immediate + preemption experiment
 
-Branch `experiment/a6xx-profiled-imm-preempt-api29` changes only the A6xx default algorithm from `PROFILED` to `PROFILED_IMM` relative to the Profiled + Preemption candidate. Mesa documents that this mode profiles the first few instances of each render pass and then keeps the selected mode; its primary intended use is repeated single-frame traces in CI, so dynamic game scenes may expose a weakness if the initial samples are not representative. Test scene changes as well as the same repeated scene, and compare FPS, 1% low, drop frequency, slowmo, glitches, and input response.\n\n## A6xx profiled autotune + preemption experiment
+Branch `experiment/a6xx-profiled-imm-preempt-api29` changes only the A6xx default algorithm from `PROFILED` to `PROFILED_IMM` relative to the Profiled + Preemption candidate. Mesa documents that this mode profiles the first few instances of each render pass and then keeps the selected mode; its primary intended use is repeated single-frame traces in CI, so dynamic game scenes may expose a weakness if the initial samples are not representative. Test scene changes as well as the same repeated scene, and compare FPS, 1% low, drop frequency, slowmo, glitches, and input response.
+
+## A6xx profiled autotune + preemption experiment
 
 Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE` modifier on the profiled-autotune branch. It enables the flag by default only on A6xx when `TU_AUTOTUNE_FLAGS` is not explicitly set. Mesa masks the flag if the device does not expose the required draw-state and performance-counter support; initialization also verifies the required CP counters and disables the feature if they are unavailable. When a render pass is identified as latency-sensitive, Mesa can prefer GMEM and adjust tile sizing to reduce long non-preemptible GPU work. This is a latency-focused experiment, not an FPS guarantee; counter tracking and GMEM use may reduce throughput. Compare average FPS, 1% low, frequency of drops, slowmo, glitches, and input response against the Profiled-only build.
 
@@ -48,6 +50,6 @@ Pushes to `main` build the baseline profile. The experiment branches select thei
 
 ## Turbo A6xx source experiment
 
-Branch `turbo/faux123-v1.3.1-a6xx-build` is based on the tested A6xx Profiled IMM + Preemption profile. It applies a fail-closed change to `ir3_nir_opt_preamble.c`: only movable vertex-stage ALU instructions receive zero preamble-hoisting cost, while loads and non-vertex stage costs retain Mesa's existing model. This avoids disabling the entire vertex preamble optimization pass and keeps the other shader/preamble lowering paths active. It is a source reimplementation of the v1.3.1 behavior, not a byte-for-byte copy of Faux123's private patch.
+Branch `turbo/faux123-v1.3.1-a6xx-build` starts from the tested A6xx Profiled IMM + Preemption profile. It applies a fail-closed change to `ir3_nir_opt_preamble.c`: only movable vertex-stage ALU instructions receive zero preamble-hoisting cost, while loads and non-vertex stage costs retain Mesa's existing model. It is a source reimplementation of the v1.3.1 vertex behavior, not a byte-for-byte copy of Faux123's private patch.
 
-Turnip already delegates IR3 shader caching to its driver-level cache in this source configuration; this branch does not force on the separate IR3 compiler cache as a redundant layer. The v1.3.1 A6xx small-loop branch-layout optimization remains excluded because the public release notes do not provide an implementation that can be accurately ported. See `docs/TURBO-A6XX-PORT.md` for scope and validation policy.
+Branch `turbo/a6xx-small-loop-layout-experiment` is based on the successful Turbo build and adds an isolated generation-gated loop experiment. It raises NIR's aggressive unroll iteration budget from 32 to 40 on Adreno 6xx only. Mesa only applies this aggressive budget when loop analysis says indirect loads can be pipelined or loop control flow will become constant after unrolling. The value 40 is Dx29's experimental setting and is not asserted to be Faux123's unpublished value. See `docs/TURBO-A6XX-PORT.md` for scope and validation policy.
