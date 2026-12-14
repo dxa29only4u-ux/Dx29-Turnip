@@ -19,7 +19,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo-a6xx-thinlto-api29` | 29 | Turbo v0.1.1 source patch stack plus `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Isolate ThinLTO's effect on the already-tested Turbo source stack without changing the Android API target. |
 | `turbo/a6xx-thinlto-loop48-experiment` | 29 | ThinLTO Turbo stack plus A6xx-only aggressive NIR loop-unroll budget 48 (previously 40); normal budget remains 32 | Test whether a slightly higher eligible-loop unroll budget improves GPU shader execution without frame-pacing or code-size regressions. |
 | `turbo/a6xx-thinlto-loop48-suballoc-experiment` | 29 | User-selected ThinLTO + Loop48 baseline plus pipeline/shader command-stream suballocation trimming | Test whether trimming unused pipeline/shader BO tails reduces memory waste without affecting frame pacing or rendering correctness; no FPS gain is assumed. |
-| `turbo/a6xx-thinlto-loop40-suballoc-experiment` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Compare against the Loop48 + Suballoc variant with the suballocation patch held constant. |
+| `turbo/a6xx-thinlto-loop40-suballoc-base` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Selected working base for subsequent isolated A6xx Turbo experiments. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -74,6 +74,6 @@ The expected effect is lower or more reusable allocation footprint during pipeli
 
 ## ThinLTO + Loop40 + suballocation trim comparison
 
-Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` is based on the Loop48 + Suballoc branch. It keeps the earlier A6xx generation-gated Loop40 transform and the Suballoc Trim transform, while omitting the later Loop48 override from the active patch manifest. The resulting aggressive unroll budget is 40 on A6xx; the regular unroll budget remains 32. ThinLTO flags and all other Turbo patches are unchanged.
+Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` contains the selected Loop40 + Suballoc patch stack. It keeps the A6xx generation-gated Loop40 transform and Suballoc Trim transform, while omitting the Loop48 override from the active patch manifest. The resulting aggressive unroll budget is 40 on A6xx; the regular unroll budget remains 32. ThinLTO flags and all other Turbo patches are unchanged.
 
-The purpose is a controlled comparison against Loop48 + Suballoc, holding the suballocation patch and toolchain constant. The user reported the previous Suballoc candidate as more stable; this new build has not yet been tested and is not presumed better. Retain both artifacts until FPS, 1% low, frame pacing, rendering correctness, input response, and crash stability are compared.
+The user tested this combination and reported better stability, so `turbo/a6xx-thinlto-loop40-suballoc-base` is now the working base for subsequent isolated experiments. The base branch is an alias of the tested Loop40 + Suballoc source state with its baseline designation documented. Keep Loop48 variants as comparison candidates and preserve the public releases unchanged.
