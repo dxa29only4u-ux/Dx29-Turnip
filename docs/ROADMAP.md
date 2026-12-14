@@ -14,7 +14,7 @@
 
 ## Phase 2 — Build and packaging
 - [x] Exact full-SHA Mesa checkout.
-- [x] Strict ordered patch manifest (currently empty).
+- [x] Strict ordered patch manifest with separately maintained experimental A6xx/Turbo patch stacks.
 - [x] Android cross-build pipeline.
 - [x] AdrenoTools packaging and SHA-256 output.
 - [x] Diagnose and correct the SDK NDK alias mismatch (r27d was initially selected instead of r29).
@@ -39,4 +39,15 @@
 - [ ] Publish source commit, tool versions, licenses, metadata, and checksums.
 - [ ] Add release notes and rollback guidance.
 
-**Current status:** first Android ARM64 Turnip package successfully built and statically validated in CI. Physical-device runtime compatibility remains untested.
+**Current status:** the Normal and Turbo v0.1.1 packages have passed device testing in the reported Adreno 618 workload. The follow-up A6xx storage-image UBWC experiment built and passed static package validation, but was rejected after device testing: input response felt better while frame pacing became unstable. It is not part of the recommended variants; Turbo v0.1.1 remains the stable baseline.
+
+
+## Phase 5 — Turbo ThinLTO experiment
+- [x] Create a separate API29 experiment branch from the Turbo v0.1.1 source patch stack.
+- [x] Keep the GPU-source patch series unchanged and isolate compiler/linker ThinLTO settings.
+- [ ] Complete CI compilation and static package validation.
+- [ ] Test on the same Adreno 618 workload as Turbo v0.1.1.
+- [ ] Keep Turbo v0.1.1 as the default unless frame pacing, 1% low, correctness, and stability are at least equivalent.
+
+**Experiment branch:** `turbo/a6xx-thinlto-api29-experiment`.  
+**Expected package:** `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip`.
