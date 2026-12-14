@@ -68,7 +68,7 @@ These results describe one tested device/game configuration. They do not guarant
 
 This branch starts from the source stack used for the tested `Dx29-Turnip-Turbo-v0.1.1.zip` and adds one isolated A6xx storage-image UBWC experiment. It keeps the Turbo base's `baseline-api29` compiler settings (no extra `-O3`, `-fno-plt`, or LTO flags), so the test isolates the driver-source change.
 
-The patch allows UBWC for storage images on A6xx by default. Set `TU_UAV_UBWC=0` in the driver process environment to restore Mesa's conservative behavior. It does not change A7xx+ handling. Forcing UBWC on storage images may cause incorrect rendering for unsupported shader access patterns; use the previous Turbo v0.1.1 ZIP as rollback. This branch is an experimental test candidate and is not part of the public release until physical-device testing confirms correctness and stability.
+The patch allows UBWC for storage images on A6xx by default. Set `TU_UAV_UBWC=0` in the driver process environment to restore Mesa's conservative behavior. It does not change A7xx+ handling. Forcing UBWC on storage images may cause incorrect rendering for unsupported shader access patterns; use the previous Turbo v0.1.1 ZIP as rollback. The generated installable package is named `Dx29-Turnip-Turbo-v0.1.1-A6xx-UAV-UBWC-Experiment.zip` so it cannot be confused with the known-good Turbo v0.1.1 package. This branch is an experimental test candidate and is not part of the public release until physical-device testing confirms correctness and stability.
 
 ## Main CI build
 
