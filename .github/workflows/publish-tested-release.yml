@@ -1,146 +1,175 @@
-name: Publish Tested A6xx Profiled IMM Pre-release
+name: Publish Dx29 Turbo A6xx Small-Loop Pre-release
 
 on:
   push:
     branches:
       - main
-      - experiment/a6xx-profiled-imm-preempt-api29
     paths:
       - .github/workflows/publish-tested-release.yml
   workflow_dispatch:
 
 permissions:
-  actions: write
+  actions: read
   contents: write
 
 jobs:
-  publish-tested-build:
-    name: Publish previously tested artifact
+  publish-tested-small-loop:
+    name: Publish exact tested Turbo A6xx Small-Loop artifact
     runs-on: ubuntu-24.04
     steps:
-      - name: Download the exact CI artifact that was tested
+      - name: Download and verify the tested CI artifact
         env:
-          GH_TOKEN: ${{ github.token }}
-          TESTED_RUN_ID: "49165755025"
-          TESTED_SHA: "79f881c67d1760f1cdcfc2cf681574555070ee25"
-          ARTIFACT_NAME: "dx29-turnip-a6xx-profiled-imm-preempt-api29-cad5ef5553b83009f6e5c805011b653bd72a46db"
-          REDUNDANT_RUN_ID: "49167276370"
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: \${{ github.token }}
+          RELEASE_TOKEN: \${{ secrets.RELEASE_TOKEN }}
+          TESTED_RUN_ID: "49235566690"
+          TESTED_SHA: "6dfcc86c57baad730ddf842a58dac405cd8d1178"
+          ARTIFACT_NAME: "dx29-turnip-baseline-api29-cad5ef5553b83009f6e5c805011b653bd72a46db"
+          EXPECTED_DRIVER_SHA256: "fc8f96a4dd821ce9bc93ddd32449783ec520ac9f505cb50f985721a275291fa8"
+          TAG_NAME: "v0.1.1-a6xx-small-loop"
+          ASSET_NAME: "Dx29-Turnip-Turbo-A6XX-SmallLoop-v0.1.1.zip"
         run: |
-          echo "Skipping cancellation of the already completed redundant run."
-          mkdir -p release-assets
+          set -euo pipefail
+
+          mkdir -p source-artifact release-assets
           gh run download "$TESTED_RUN_ID" \
             --repo "$GITHUB_REPOSITORY" \
             --name "$ARTIFACT_NAME" \
-            --dir release-assets
+            --dir source-artifact
 
-          mapfile -t ZIP_FILES < <(find release-assets -maxdepth 2 -type f -name '*.zip' -print)
-          if [[ "${#ZIP_FILES[@]}" -ne 1 ]]; then
-            echo "Expected exactly one tested driver ZIP; found ${#ZIP_FILES[@]}" >&2
-            find release-assets -maxdepth 3 -type f -print >&2
+          mapfile -t SOURCE_ZIPS < <(find source-artifact -maxdepth 3 -type f -name '*.zip' -print)
+          if [[ "\${#SOURCE_ZIPS[@]}" -ne 1 ]]; then
+            echo "Expected exactly one driver ZIP; found \${#SOURCE_ZIPS[@]}" >&2
+            find source-artifact -maxdepth 3 -type f -print >&2
             exit 1
           fi
 
-          ZIP_PATH="${ZIP_FILES[0]}"
-          SHA_PATH="$ZIP_PATH.sha256"
-          INFO_PATH="$ZIP_PATH.build-info.txt"
-          test -s "$ZIP_PATH"
-          test -s "$SHA_PATH"
-          test -s "$INFO_PATH"
-          (cd "$(dirname "$ZIP_PATH")" && sha256sum -c "$(basename "$SHA_PATH")")
-          unzip -t "$ZIP_PATH" >/dev/null
-          echo "Verified tested package: $ZIP_PATH"
+          SOURCE_ZIP="\${SOURCE_ZIPS[0]}"
+          SOURCE_SHA="\${SOURCE_ZIP}.sha256"
+          SOURCE_INFO="\${SOURCE_ZIP}.build-info.txt"
+          test -s "$SOURCE_ZIP"
+          test -s "$SOURCE_SHA"
+          test -s "$SOURCE_INFO"
+          (cd "$(dirname "$SOURCE_ZIP")" && sha256sum -c "$(basename "$SOURCE_SHA")")
+          unzip -t "$SOURCE_ZIP" >/dev/null
+
+          OUT_ZIP="release-assets/$ASSET_NAME"
+          OUT_INFO="$OUT_ZIP.build-info.txt"
+          OUT_SHA="$OUT_ZIP.sha256"
+
+          python3 - "$SOURCE_ZIP" "$OUT_ZIP" "$SOURCE_INFO" "$OUT_INFO" "$EXPECTED_DRIVER_SHA256" <<'PY'
+          import hashlib
+          import json
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          source_zip, output_zip, source_info, output_info, expected_driver_sha = sys.argv[1:]
+          source_zip = Path(source_zip)
+          output_zip = Path(output_zip)
+          source_info = Path(source_info)
+          output_info = Path(output_info)
+
+          required_patches = (
+              "patches/mr46926_d32s8_narrow.py",
+              "patches/a6xx_profiled_imm_autotune.py",
+              "patches/a6xx_preempt_optimize.py",
+              "patches/faux123_vertex_uniform_parallel.py",
+              "patches/faux123_a6xx_small_loop_layout.py",
+          )
+
+          with zipfile.ZipFile(source_zip, "r") as package:
+              if set(package.namelist()) != {"libvulkan_freedreno.so", "meta.json"}:
+                  raise SystemExit(f"Unexpected package entries: {package.namelist()}")
+              driver = package.read("libvulkan_freedreno.so")
+              metadata = json.loads(package.read("meta.json"))
+
+          driver_sha = hashlib.sha256(driver).hexdigest()
+          if driver_sha != expected_driver_sha:
+              raise SystemExit(f"Driver binary digest mismatch: {driver_sha}")
+
+          build_info = source_info.read_text(encoding="utf-8")
+          missing = [patch for patch in required_patches if patch not in build_info]
+          if missing:
+              raise SystemExit(f"Patch manifest does not contain expected Turbo stack: {missing}")
+
+          metadata["name"] = "Dx29 Turnip Mesa 27.0.0-devel (Turbo A6xx Small-Loop API29)"
+          metadata["description"] = (
+              "Experimental A6xx Turbo source-patch stack: A6xx D32S8 narrowing, "
+              "PROFILED_IMM autotuning, PREEMPT_OPTIMIZE, vertex-stage uniform-math "
+              "parallelization reimplementation, and an A6xx-only aggressive small-loop "
+              "unroll cap of 40 (the normal cap remains 32). Compiler target API 29. "
+              "This exact tested driver binary was compiled with the baseline-api29 "
+              "compiler profile, with no additional -O3/-fno-plt flags. User-reported "
+              "runtime result: average 30-31 FPS, 1% low 26 FPS, smoother and consistent "
+              "frame pacing, no graphics glitches or crashes, and unchanged input response. "
+              "Device-specific experimental build."
+          )
+
+          with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as package:
+              package.writestr("libvulkan_freedreno.so", driver)
+              package.writestr("meta.json", json.dumps(metadata, indent=2) + "\n")
+
+          build_info = build_info.replace(
+              "Build profile: baseline-api29",
+              "Build profile: baseline-api29 (compiler profile)"
+          )
+          build_info = build_info.replace(
+              "Build status: compiled; static artifact validation passed; device runtime validation pending",
+              "Build status: compiled; static artifact validation passed; user-reported device runtime validation completed"
+          )
+          build_info += (
+              "\nRelease variant: Turbo A6xx Small-Loop v0.1.1\n"
+              "Source optimization stack: A6xx D32S8 narrowing; PROFILED_IMM; PREEMPT_OPTIMIZE; "
+              "vertex-stage uniform-math parallelization reimplementation; "
+              "A6xx-only aggressive NIR loop-unroll cap 40 (normal cap remains 32).\n"
+              "Compiler profile note: this exact tested binary used baseline-api29 compiler settings; "
+              "no additional -O3/-fno-plt flags were applied.\n"
+              "User-reported runtime validation: average FPS 30-31; 1% low 26 FPS; stutter felt "
+              "smoother and consistent; no graphics glitches; input response unchanged; "
+              "no crashes or other problems.\n"
+              f"Driver library SHA-256: {driver_sha}\n"
+          )
+          output_info.write_text(build_info, encoding="utf-8")
+
+          with zipfile.ZipFile(output_zip, "r") as package:
+              bad = package.testzip()
+              if bad:
+                  raise SystemExit(f"Output package CRC error: {bad}")
+              packaged_driver = package.read("libvulkan_freedreno.so")
+          if hashlib.sha256(packaged_driver).hexdigest() != expected_driver_sha:
+              raise SystemExit("Output package changed the tested driver binary")
+          PY
+
+          sha256sum "$OUT_ZIP" > "$OUT_SHA"
+          unzip -t "$OUT_ZIP" >/dev/null
+          test -s "$OUT_INFO"
+          test -s "$OUT_SHA"
 
           if [[ -z "$RELEASE_TOKEN" ]]; then
-            echo "RELEASE_TOKEN secret is empty or unavailable to this workflow." >&2
+            echo "RELEASE_TOKEN secret is empty or unavailable." >&2
             exit 1
           fi
           export GH_TOKEN="$RELEASE_TOKEN"
 
-          TAG_NAME="v0.1.0-a6xx-profiled-imm-preempt-api29"
           if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            cat > RELEASE_NOTES.md <<'DX29_NOTES'
-# Dx29-Turnip v0.1.0
-
-**Experimental A6xx Performance Build**
-
-A customized Mesa Turnip Vulkan driver focused on frame pacing, performance consistency, and input responsiveness.
-
-## Key optimizations
-- A6xx-specific D32S8 format optimization
-- Profiled IMM autotuning
-- Preemption optimization
-- Android ARM64 / KGSL build
-
-## Tested performance
-- Average FPS: 30–31
-- 1% low: 25 FPS
-- Stutter: No noticeable stutter
-- Graphics glitches: None observed
-- Input response: Lower perceived latency than the previous Profiled + Preemption profile
-
-## Build configuration
-- Mesa 27.0.0-devel
-- Android NDK r29
-- Compiler API 29
-- `-O3 -fno-plt`
-- LTO disabled
-
-## Compatibility
-This experimental build was tested on a specific A6xx configuration. Results and compatibility may vary across devices and workloads.
-
-**Status:** Experimental prerelease. Use at your own risk. When reporting issues, include your device, GPU, Android version, and workload.
-DX29_NOTES
-            gh release edit "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --title "Dx29-Turnip v0.1.0" --notes-file RELEASE_NOTES.md
-            echo "Updated release title and description."
-            echo "Release $TAG_NAME exists; replacing its assets with shorter filenames."
-            gh release delete-asset "$TAG_NAME" "$(basename "$ZIP_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
-            gh release delete-asset "$TAG_NAME" "$(basename "$SHA_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
-            gh release delete-asset "$TAG_NAME" "$(basename "$INFO_PATH")" --repo "$GITHUB_REPOSITORY" --yes || true
-            SHORT_ZIP="Dx29-Turnip v0.1.0.zip"
-            SHORT_SHA="$SHORT_ZIP.sha256"
-            SHORT_INFO="$SHORT_ZIP.build-info.txt"
-            cp "$ZIP_PATH" "$SHORT_ZIP"
-            cp "$INFO_PATH" "$SHORT_INFO"
-            sha256sum "$SHORT_ZIP" > "$SHORT_SHA"
-            gh release upload "$TAG_NAME" "$SHORT_ZIP" "$SHORT_SHA" "$SHORT_INFO" --repo "$GITHUB_REPOSITORY"
-            echo "Updated release assets with short filenames."
-            exit 0
+            echo "Release $TAG_NAME already exists; refusing to overwrite it." >&2
+            exit 1
           fi
 
+          cat > RELEASE_NOTES.md <<'DX29_NOTES'
+          Experimental prerelease for the Turbo A6xx Small-Loop variant.
+
+          Includes the tested A6xx patch stack and the Small-Loop experiment. The ZIP build-info sidecar records the compiler profile and the reported device test results.
+          DX29_NOTES
+
           gh release create "$TAG_NAME" \
-            "$ZIP_PATH" "$SHA_PATH" "$INFO_PATH" \
+            "$OUT_ZIP" "$OUT_SHA" "$OUT_INFO" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$TESTED_SHA" \
-            --title "Dx29-Turnip v0.1.0" \
+            --title "Dx29 Turnip — Turbo A6xx Small-Loop v0.1.1" \
             --prerelease \
-            --notes '# Dx29-Turnip v0.1.0
+            --notes-file RELEASE_NOTES.md
 
-**Experimental A6xx Performance Build**
-
-A customized Mesa Turnip Vulkan driver focused on frame pacing, performance consistency, and input responsiveness.
-
-## Key optimizations
-- A6xx-specific D32S8 format optimization
-- Profiled IMM autotuning
-- Preemption optimization
-- Android ARM64 / KGSL build
-
-## Tested performance
-- Average FPS: 30–31
-- 1% low: 25 FPS
-- Stutter: No noticeable stutter
-- Graphics glitches: None observed
-- Input response: Lower perceived latency than the previous Profiled + Preemption profile
-
-## Build configuration
-- Mesa 27.0.0-devel
-- Android NDK r29
-- Compiler API 29
-- `-O3 -fno-plt`
-- LTO disabled
-
-## Compatibility
-This experimental build was tested on a specific A6xx configuration. Results and compatibility may vary across devices and workloads.
-
-**Status:** Experimental prerelease. Use at your own risk. When reporting issues, include your device, GPU, Android version, and workload.'
+          echo "Published release: $TAG_NAME"
+          echo "Asset: $ASSET_NAME"
+          sha256sum "$OUT_ZIP"
