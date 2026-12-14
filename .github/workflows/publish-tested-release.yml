@@ -43,7 +43,8 @@ jobs:
           test -s "$SOURCE_INFO"
           EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
           echo "$EXPECTED_SHA  $SOURCE_ZIP" | sha256sum -c -
-          sha256sum -c "$SOURCE_SHA"
+          read -r SIDECAR_SHA _ < "$SOURCE_SHA"
+          [[ "$SIDECAR_SHA" == "$EXPECTED_SHA" ]] || { echo "Sidecar checksum mismatch." >&2; exit 1; }
           unzip -t "$SOURCE_ZIP" >/dev/null
 
           TARGET_ZIP="target-assets/$TARGET_ASSET"
