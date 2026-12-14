@@ -116,6 +116,18 @@ jobs:
           grep -Fxq "Dx29-Turnip.v0.1.0.zip" target-assets/asset-list.txt
           grep -Fxq "$TARGET_ASSET" target-assets/asset-list.txt
 
+          # Keep only the two installable ZIPs visible in the release.
+          for sidecar in \
+            "Dx29-Turnip.v0.1.0.zip.build-info.txt" \
+            "Dx29-Turnip.v0.1.0.zip.sha256" \
+            "$TARGET_ASSET.build-info.txt" \
+            "$TARGET_ASSET.sha256"; do
+            if grep -Fxq "$sidecar" target-assets/asset-list.txt; then
+              gh release delete-asset "$TARGET_TAG" "$sidecar" --yes --repo "$GITHUB_REPOSITORY"
+              echo "Removed release sidecar: $sidecar"
+            fi
+          done
+
           if gh release view "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release delete "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
           fi
