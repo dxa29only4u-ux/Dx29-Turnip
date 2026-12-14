@@ -12,9 +12,31 @@ Dx29-Turnip maintains a reproducible Android ARM64/KGSL build pipeline and exper
 | A6xx experimental profile | Built and tested in-game | Profiled IMM + preemption optimization; see [A6xx test record](#a6xx-experimental-profile) |
 | Universal compatibility | Not claimed | Experimental profile is not a universal Adreno configuration |
 
+## Latest experimental release
+
+**Release:** [Dx29-Turnip-Experimental](https://github.com/dxa29only4u-ux/Dx29-Turnip/releases/tag/v0.1.0-a6xx-profiled-imm-preempt-api29)
+
+The release contains only the two installable driver packages. Build-info and checksum sidecar files are intentionally not attached to the release.
+
+| Variant | Download | Profile |
+|---|---|---|
+| Normal | [Dx29-Turnip.v0.1.0.zip](https://github.com/dxa29only4u-ux/Dx29-Turnip/releases/download/v0.1.0-a6xx-profiled-imm-preempt-api29/Dx29-Turnip.v0.1.0.zip) | A6xx D32S8 narrowing + Profiled IMM + preemption optimization |
+| Turbo | [Dx29-Turnip-Turbo-v0.1.1.zip](https://github.com/dxa29only4u-ux/Dx29-Turnip/releases/download/v0.1.0-a6xx-profiled-imm-preempt-api29/Dx29-Turnip-Turbo-v0.1.1.zip) | Normal patches + vertex uniform-work reimplementation + A6xx small-loop experiment |
+
+### Turbo-specific changes
+
+Turbo is based on the Normal A6xx profile and adds two independently maintained experiments:
+
+- **Vertex-stage uniform work:** keeps movable vertex-stage ALU instructions out of the per-draw NIR preamble while preserving the remaining eligibility checks. This is a Dx29 reimplementation inspired by the public Faux123 v1.3.1 release notes; it is not claimed to reproduce unpublished upstream patch code.
+- **A6xx small-loop tuning:** raises NIR's aggressive loop-unroll limit from 32 to 40 for A6xx only. The regular loop-unroll limit remains 32; other Adreno generations are not targeted by this change.
+
+**Reported Turbo test:** Average 30–31 FPS, 1% low 26 FPS, smoother and consistent frame pacing, no observed rendering glitches or crashes, and input response unchanged. These are user-reported results from one device/game configuration, not a cross-device benchmark.
+
+Both packages are experimental. Keep a known-good driver available before switching, and do not assume either profile is suitable for every Adreno GPU or game.
+
 ## A6xx experimental profile
 
-**Profile:** Dx29 Turnip — A6xx Profiled IMM + Preemption API29  
+**Normal variant:** Dx29 Turnip — A6xx Profiled IMM + Preemption API29  
 **Tested source:** Mesa `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`  
 **Tested build commit:** `79f881c67d1760f1cdcfc2cf681574555070ee25`  
 **Profile branch:** `experiment/a6xx-profiled-imm-preempt-api29`
@@ -58,7 +80,7 @@ The build produces an AdrenoTools ZIP containing:
 
 - `libvulkan_freedreno.so`
 - `meta.json`
-- SHA-256 checksum and build information sidecars.
+- Build outputs may include SHA-256 checksum and build-information sidecars for validation. These sidecars are not attached to the public experimental release; the release contains only the two driver ZIPs.
 
 ## Validation and limitations
 
