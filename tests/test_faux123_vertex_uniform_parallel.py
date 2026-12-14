@@ -11,16 +11,37 @@ SPEC.loader.exec_module(PATCH)
 class VertexUniformPatchTests(unittest.TestCase):
     def setUp(self):
         self.source = (
-            "void test(void)\n{\n"
-            + PATCH.ANCHOR
-            + "\n}\n"
+            "static float\n"
+            "instr_cost(nir_instr *instr, const void *data)\n"
+            "{\n"
+            "   /* We'll assume wave64 here for simplicity and assume normal cat1-cat3 ops\n"
+            "    * take 1 (normalized) cycle.\n"
+            "    */\n"
+            "   switch (instr->type) {\n"
+            "   case nir_instr_type_alu:\n"
+            "      return 1;\n"
+            "   default:\n"
+            "      return 0;\n"
+            "   }\n"
+            "}\n"
         )
 
-    def test_adds_vertex_stage_gate(self):
+    def test_adds_vertex_alu_only_gate(self):
         result = PATCH.apply_to_source(self.source)
-        self.assertIn("s->info.stage != MESA_SHADER_VERTEX", result)
-        self.assertIn("ir3_nir_opt_preamble", result)
+        self.assertIn(
+            "if (v->type == MESA_SHADER_VERTEX && instr->type == nir_instr_type_alu)",
+            result,
+        )
+        self.assertIn("return 0;", result)
+        self.assertIn("switch (instr->type)", result)
+        self.assertIn("case nir_instr_type_alu:", result)
         self.assertEqual(result.count(PATCH.MARKER), 1)
+
+    def test_only_inserts_the_cost_gate_before_existing_cost_model(self):
+        result = PATCH.apply_to_source(self.source)
+        self.assertTrue(result.endswith(self.source.split("   /* We'll assume")[1].join([])) is False)
+        self.assertIn("/* We'll assume wave64", result)
+        self.assertIn("default:", result)
 
     def test_is_idempotent(self):
         once = PATCH.apply_to_source(self.source)
@@ -29,7 +50,7 @@ class VertexUniformPatchTests(unittest.TestCase):
 
     def test_rejects_missing_anchor(self):
         with self.assertRaises(SystemExit):
-            PATCH.apply_to_source("void test(void) {}")
+            PATCH.apply_to_source("static float instr_cost(void) {}")
 
     def test_rejects_ambiguous_anchor(self):
         with self.assertRaises(SystemExit):
