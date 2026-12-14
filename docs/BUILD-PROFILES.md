@@ -16,6 +16,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `a6xx-profiled-imm-preempt-api29` | 29 | Same as above, but uses `PROFILED_IMM` rather than `PROFILED` | Test whether early per-render-pass mode locking reduces random selection variance without harming scene transitions. |
 | `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation. |
 | `turbo-a6xx-api29` (small-loop experiment branch) | 29 | Turbo vertex change plus A6xx-only aggressive NIR loop-unroll cap of 40; normal cap remains 32 | Evaluate whether unrolling a few more analysis-approved small loops reduces branch overhead without harmful code-size or register-pressure regressions. |
+| `turbo-a6xx-uav-ubwc-api29` | 29 | Same compiler flags as Turbo v0.1.1 (`baseline-api29`; no added flags) | Starts from the device-tested Turbo stack and enables experimental UBWC for storage images on A6xx; `TU_UAV_UBWC=0` opts out. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -37,6 +38,13 @@ Branch `experiment/a6xx-profiled-imm-preempt-api29` changes only the A6xx defaul
 
 Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE` modifier on the profiled-autotune branch. It enables the flag by default only on A6xx when `TU_AUTOTUNE_FLAGS` is not explicitly set. Mesa masks the flag if the device does not expose the required draw-state and performance-counter support; initialization also verifies the required CP counters and disables the feature if they are unavailable. When a render pass is identified as latency-sensitive, Mesa can prefer GMEM and adjust tile sizing to reduce long non-preemptible GPU work. This is a latency-focused experiment, not an FPS guarantee; counter tracking and GMEM use may reduce throughput. Compare average FPS, 1% low, frequency of drops, slowmo, glitches, and input response against the Profiled-only build.
 
+
+## A6xx storage-image UBWC experiment
+
+Branch `turbo/a6xx-uav-ubwc-experiment` starts from the tested Turbo v0.1.1 source stack and changes only the A6xx storage-image UBWC eligibility check. It allows UBWC on A6xx images with `VK_IMAGE_USAGE_STORAGE_BIT` even when Mesa reports `supports_uav_ubwc` as false. The override is limited to A6xx; A7xx+ behavior is unchanged. It is enabled by default in this experiment, and `TU_UAV_UBWC=0` restores Mesa's conservative path when that environment variable is available to the driver process.
+
+This is a risky compatibility experiment, not a validated hardware capability change. Storage-image shaders may use access patterns that are incompatible with this override and can produce incorrect rendering. Revert to the Turbo v0.1.1 ZIP at the first sign of artifacts, flicker, missing effects, or crashes. Keep compiler flags identical to the Turbo v0.1.1 build so the A/B test isolates UBWC behavior. The public reference implementation reports gains in some Switch workloads, but those results are not evidence of a gain in Naruto Storm 4.
+
 ## Interpretation
 
 - `banners-standard-api34` is a controlled target-API comparison, not a byte-for-byte reproduction of Banners Standard.
@@ -46,7 +54,7 @@ Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE`
 
 ## CI
 
-Pushes to `main` build the baseline profile. The experiment branches select their named profiles automatically; `experiment/a6xx-d32s8-narrow-api29` selects `performance-api29-no-lto` and includes the A6xx patch above.
+Pushes to `main` build the baseline profile. The experiment branches select their named profiles automatically; `experiment/a6xx-d32s8-narrow-api29` selects `performance-api29-no-lto`, and `turbo/a6xx-uav-ubwc-experiment` selects `turbo-a6xx-uav-ubwc-api29`.
 
 ## Turbo A6xx source experiment
 
