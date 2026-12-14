@@ -19,8 +19,8 @@ jobs:
     steps:
       - name: Download and verify the tested CI artifact
         env:
-          GH_TOKEN: \${{ github.token }}
-          RELEASE_TOKEN: \${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TESTED_RUN_ID: "49235566690"
           TESTED_SHA: "6dfcc86c57baad730ddf842a58dac405cd8d1178"
           ARTIFACT_NAME: "dx29-turnip-baseline-api29-cad5ef5553b83009f6e5c805011b653bd72a46db"
@@ -37,15 +37,15 @@ jobs:
             --dir source-artifact
 
           mapfile -t SOURCE_ZIPS < <(find source-artifact -maxdepth 3 -type f -name '*.zip' -print)
-          if [[ "\${#SOURCE_ZIPS[@]}" -ne 1 ]]; then
-            echo "Expected exactly one driver ZIP; found \${#SOURCE_ZIPS[@]}" >&2
+          if [[ "${#SOURCE_ZIPS[@]}" -ne 1 ]]; then
+            echo "Expected exactly one driver ZIP; found ${#SOURCE_ZIPS[@]}" >&2
             find source-artifact -maxdepth 3 -type f -print >&2
             exit 1
           fi
 
-          SOURCE_ZIP="\${SOURCE_ZIPS[0]}"
-          SOURCE_SHA="\${SOURCE_ZIP}.sha256"
-          SOURCE_INFO="\${SOURCE_ZIP}.build-info.txt"
+          SOURCE_ZIP="${SOURCE_ZIPS[0]}"
+          SOURCE_SHA="${SOURCE_ZIP}.sha256"
+          SOURCE_INFO="${SOURCE_ZIP}.build-info.txt"
           test -s "$SOURCE_ZIP"
           test -s "$SOURCE_SHA"
           test -s "$SOURCE_INFO"
