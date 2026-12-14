@@ -11,38 +11,30 @@ SPEC.loader.exec_module(PATCH)
 class VertexUniformPatchTests(unittest.TestCase):
     def setUp(self):
         self.source = (
-            "static float\n"
-            "instr_cost(nir_instr *instr, const void *data)\n"
+            "static bool\n"
+            "avoid_instr(const nir_instr *instr, const void *data)\n"
             "{\n"
-            "   /* We'll assume wave64 here for simplicity and assume normal cat1-cat3 ops\n"
-            "    * take 1 (normalized) cycle.\n"
-            "    */\n"
-            "   switch (instr->type) {\n"
-            "   case nir_instr_type_alu:\n"
-            "      return 1;\n"
-            "   default:\n"
-            "      return 0;\n"
-            "   }\n"
+            "   if (instr->type != nir_instr_type_intrinsic)\n"
+            "      return false;\n"
+            "   nir_intrinsic_instr *intrin = nir_instr_as_intrinsic(instr);\n"
+            "   return intrin->intrinsic == nir_intrinsic_bindless_resource_ir3;\n"
             "}\n"
         )
 
-    def test_adds_vertex_alu_only_gate(self):
+    def test_excludes_only_vertex_alu_candidates(self):
         result = PATCH.apply_to_source(self.source)
-        self.assertIn(
-            "if (v->type == MESA_SHADER_VERTEX && instr->type == nir_instr_type_alu)",
-            result,
-        )
-        self.assertIn("return 0;", result)
-        self.assertIn("switch (instr->type)", result)
-        self.assertIn("case nir_instr_type_alu:", result)
+        guard = "if (v->type == MESA_SHADER_VERTEX && instr->type == nir_instr_type_alu)"
+        self.assertIn(guard, result)
+        self.assertIn("return true;", result)
+        self.assertIn("if (instr->type != nir_instr_type_intrinsic)", result)
+        self.assertIn("nir_intrinsic_bindless_resource_ir3", result)
         self.assertEqual(result.count(PATCH.MARKER), 1)
 
-    def test_only_inserts_gate_and_preserves_existing_cost_model(self):
+    def test_only_inserts_guard_and_preserves_existing_callback(self):
         expected = self.source.replace(PATCH.ANCHOR, PATCH.REPLACEMENT, 1)
         result = PATCH.apply_to_source(self.source)
         self.assertEqual(result, expected)
-        self.assertIn("/* We'll assume wave64", result)
-        self.assertIn("default:", result)
+        self.assertIn("nir_intrinsic_bindless_resource_ir3", result)
 
     def test_is_idempotent(self):
         once = PATCH.apply_to_source(self.source)
@@ -51,7 +43,7 @@ class VertexUniformPatchTests(unittest.TestCase):
 
     def test_rejects_missing_anchor(self):
         with self.assertRaises(SystemExit):
-            PATCH.apply_to_source("static float instr_cost(void) {}")
+            PATCH.apply_to_source("static bool avoid_instr(void) {}")
 
     def test_rejects_ambiguous_anchor(self):
         with self.assertRaises(SystemExit):
