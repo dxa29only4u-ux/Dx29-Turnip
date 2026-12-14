@@ -16,6 +16,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `a6xx-profiled-imm-preempt-api29` | 29 | Same as above, but uses `PROFILED_IMM` rather than `PROFILED` | Test whether early per-render-pass mode locking reduces random selection variance without harming scene transitions. |
 | `turbo-a6xx-api29` | 29 | Same A6xx base profile plus vertex-stage uniform math kept out of the per-draw NIR preamble | Test the v1.3.1-style vertex uniform parallelization reimplementation. |
 | `turbo-a6xx-api29` (small-loop experiment branch) | 29 | Turbo vertex change plus A6xx-only aggressive NIR loop-unroll cap of 40; normal cap remains 32 | Evaluate whether unrolling a few more analysis-approved small loops reduces branch overhead without harmful code-size or register-pressure regressions. |
+| `turbo-a6xx-thinlto-api29` | 29 | Turbo v0.1.1 source patch stack plus `-O3 -fno-plt -flto=thin`; linker `-flto=thin` | Isolate ThinLTO's effect on the already-tested Turbo source stack without changing the Android API target. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -41,6 +42,7 @@ Branch `experiment/a6xx-profiled-preempt-api29` stacks Mesa's `PREEMPT_OPTIMIZE`
 
 - `banners-standard-api34` is a controlled target-API comparison, not a byte-for-byte reproduction of Banners Standard.
 - `performance-thinlto` keeps the API 34 target and adds ThinLTO / `-fno-plt` performance flags.
+- `turbo-a6xx-thinlto-api29` keeps API 29 and applies the same ThinLTO linker recipe on top of the tested Turbo v0.1.1 source stack.
 - `performance-api29-no-lto` preserves API29 while adding `-O3 -fno-plt`.
 - Keep every ZIP and SHA-256 sidecar as a separate test candidate. Do not overwrite the baseline package.
 
@@ -53,3 +55,10 @@ Pushes to `main` build the baseline profile. The experiment branches select thei
 Branch `turbo/faux123-v1.3.1-a6xx-build` starts from the tested A6xx Profiled IMM + Preemption profile. It applies a fail-closed change to `ir3_nir_opt_preamble.c`: only movable vertex-stage ALU instructions receive zero preamble-hoisting cost, while loads and non-vertex stage costs retain Mesa's existing model. It is a source reimplementation of the v1.3.1 vertex behavior, not a byte-for-byte copy of Faux123's private patch.
 
 Branch `turbo/a6xx-small-loop-layout-experiment` is based on the successful Turbo build and adds an isolated generation-gated loop experiment. It raises NIR's aggressive unroll iteration budget from 32 to 40 on Adreno 6xx only. Mesa only applies this aggressive budget when loop analysis says indirect loads can be pipelined or loop control flow will become constant after unrolling. The value 40 is Dx29's experimental setting and is not asserted to be Faux123's unpublished value. See `docs/TURBO-A6XX-PORT.md` for scope and validation policy.
+
+
+## Turbo v0.1.1 ThinLTO experiment
+
+Branch `turbo/a6xx-thinlto-api29-experiment` starts from the source stack used for the tested Turbo v0.1.1 candidate. It does not add or remove any GPU-source patch. The only intended change is the compiler/linker recipe: Android API 29 with `-O3 -fno-plt -flto=thin` and linker `-flto=thin`.
+
+Compare against the known-good Turbo v0.1.1 using the same game scene and thermal conditions. Record average FPS, 1% low, frame pacing/stutter, rendering glitches, input response, and crashes. Reject the variant if frame pacing regresses even when average FPS or input response improves. This is an experiment, not a public release.
