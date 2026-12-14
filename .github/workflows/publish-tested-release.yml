@@ -44,6 +44,7 @@ jobs:
             EXPECTED_SHA="6ffc0fa3312bdc61335cb6ddca214f28e76aa975589a32ea402a64a9995aad1c"
             echo "$EXPECTED_SHA  $EXISTING_ZIP" | sha256sum -c -
             unzip -t "$EXISTING_ZIP" >/dev/null
+            SKIP_UPLOAD=true
           else
             gh release download "$SOURCE_TAG" --repo "$GITHUB_REPOSITORY" \
               --pattern "$SOURCE_ASSET*" --dir source-assets
@@ -64,6 +65,7 @@ jobs:
             cp "$SOURCE_INFO" "$TARGET_INFO"
             (cd target-assets && sha256sum "$(basename "$TARGET_ZIP")" > "$(basename "$TARGET_SHA")")
             unzip -t "$TARGET_ZIP" >/dev/null
+            SKIP_UPLOAD=false
           fi
           cat > RELEASE_NOTES.md <<'DX29_NOTES'
           # Dx29-Turnip-Experimental
@@ -101,8 +103,10 @@ jobs:
           Both variants are experimental. Keep a known-good driver available before switching.
           DX29_NOTES
 
-          gh release upload "$TARGET_TAG" "$TARGET_ZIP" "$TARGET_SHA" "$TARGET_INFO" \
-            --repo "$GITHUB_REPOSITORY" --clobber
+          if [[ "$SKIP_UPLOAD" != true ]]; then
+            gh release upload "$TARGET_TAG" "$TARGET_ZIP" "$TARGET_SHA" "$TARGET_INFO" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          fi
 
           gh release edit "$TARGET_TAG" --repo "$GITHUB_REPOSITORY" \
             --title "Dx29-Turnip-Experimental" --notes-file RELEASE_NOTES.md
