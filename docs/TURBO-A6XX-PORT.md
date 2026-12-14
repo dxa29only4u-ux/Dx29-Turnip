@@ -4,21 +4,21 @@
 
 This branch starts from the tested Dx29 **A6xx Profiled IMM + Preemption API29**
 source profile and keeps its existing Dx29 patch series intact. The Turbo
-vertex optimization now targets the compiler cost model rather than skipping
-the entire vertex preamble pass.
+vertex optimization is narrowly applied through IR3's `avoid_instr` callback.
 
-- Only movable vertex-stage ALU instructions receive zero preamble-hoisting
-  cost, keeping their uniform arithmetic in the vertex shader body.
-- UBO/SSBO and other intrinsic costs retain Mesa's existing model; this keeps
-  eligible loads and other preamble work available.
-- Fragment, compute, and other non-vertex stages retain the original cost model.
+- Movable vertex-stage ALU instructions are excluded from preamble candidates,
+  keeping their uniform arithmetic in the vertex shader body.
+- The original intrinsic handling and ALU cost model remain unchanged.
+- UBO/SSBO and other eligible load work can still be hoisted by Mesa's normal
+  preamble optimizer.
+- Fragment, compute, and other non-vertex stages retain the original behavior.
 - Preamble construction, UBO lowering, push constants, and later preamble
   lowering remain enabled.
 
-This is a narrower source reimplementation of the v1.3.1 release-note behavior:
-uniform vertex arithmetic is moved from one per-draw preamble execution into
-vertex shader invocations. The private Faux123 patch series is not available
-in its public repository, so this is not represented as a byte-for-byte port.
+This is a source reimplementation of the v1.3.1 release-note behavior, not a
+byte-for-byte port. The private Faux123 patch series is not present in its
+public repository. The change is limited to instructions which Mesa itself
+considers movable into the preamble.
 
 ## Cache audit
 
