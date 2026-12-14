@@ -8,11 +8,11 @@ INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-uav-ubwc-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
-    echo "Supported profiles: baseline-api29, banners-standard-api34, performance-thinlto, performance-api29-no-lto, a6xx-d32s8-narrow-api29, a6xx-profiled-autotune-api29, a6xx-profiled-preempt-api29, a6xx-profiled-imm-preempt-api29, turbo-a6xx-api29" >&2
+    echo "Supported profiles: baseline-api29, banners-standard-api34, performance-thinlto, performance-api29-no-lto, a6xx-d32s8-narrow-api29, a6xx-profiled-autotune-api29, a6xx-profiled-preempt-api29, a6xx-profiled-imm-preempt-api29, turbo-a6xx-api29, turbo-a6xx-uav-ubwc-api29" >&2
     exit 2
     ;;
 esac
