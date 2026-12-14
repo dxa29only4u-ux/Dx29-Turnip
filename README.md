@@ -9,7 +9,8 @@ Dx29-Turnip maintains a reproducible Android ARM64/KGSL build pipeline and exper
 | Track | Status | Details |
 |---|---|---|
 | Main build pipeline | CI build and static package validation | Mesa `27.0.0-devel`, pinned source commit, Android Bionic / ARM64 / KGSL |
-| A6xx experimental profile | Built and tested in-game | Profiled IMM + preemption optimization; see [A6xx test record](#a6xx-experimental-profile) |
+| Normal v0.1.0 | Existing release; unchanged | Dx29 A6xx Profiled IMM + preemption; this remains the reference build |
+| Turbo A6xx port | Research branch; not built yet | Port plan based on documented Faux123 v1.3.1 changes; see [Turbo port analysis](docs/FAUX123-TURBO-A6XX-PORT.md) |
 | Universal compatibility | Not claimed | Experimental profile is not a universal Adreno configuration |
 
 ## A6xx experimental profile
@@ -50,7 +51,7 @@ The default `main` workflow builds Mesa Turnip for:
 - Mesa platform SDK 36.
 - Mesa baseline `27.0.0-devel`, commit `cad5ef5553b83009f6e5c805011b653bd72a46db`.
 
-The main branch's `patches/series.txt` is intentionally empty. The A6xx experimental profile is maintained separately; do not assume its optimizations are included in a clean `main` build.
+The main branch's `patches/series.txt` is intentionally empty. The Normal v0.1.0 release remains unchanged. Turbo work is isolated on `turbo/faux123-v1.3.1-a6xx-port`; no Turbo driver binary or release is available until its source patch stack is implemented and validated.
 
 ## Package format
 
@@ -81,7 +82,7 @@ Changes to build scripts, build requirements, the workflow, or patch manifest on
 - `build/`: host build requirements.
 - `variants/`: target profiles and compatibility evidence.
 - `.github/workflows/`: GitHub Actions build and release workflows.
-- `docs/`: project architecture, build state, and validation policy.
+- `docs/`: project architecture, build state, validation policy, and the Faux123 Turbo A6xx port analysis.
 
 ## Release policy
 
