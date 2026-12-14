@@ -2,3 +2,4 @@
 patches/mr46926_d32s8_narrow.py
 patches/a6xx_profiled_imm_autotune.py
 patches/a6xx_preempt_optimize.py
+patches/faux123_vertex_uniform_parallel.py
