@@ -62,13 +62,13 @@ Results below are from the reported test session, not a synthetic benchmark:
 
 These results describe one tested device/game configuration. They do not guarantee the same performance on other devices, games, Android versions, or driver loaders. The observed frame rate is around 30 FPS; this profile should not be described as an FPS-unlock or guaranteed higher-FPS build.
 
-## Next Turbo experiment (not released)
+## Skipped experiment — A6xx UAV UBWC
 
 **Branch:** [`turbo/a6xx-uav-ubwc-experiment`](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-uav-ubwc-experiment)
 
-This branch starts from the source stack used for the tested `Dx29-Turnip-Turbo-v0.1.1.zip` and adds one isolated A6xx storage-image UBWC experiment. It keeps the Turbo base's `baseline-api29` compiler settings (no extra `-O3`, `-fno-plt`, or LTO flags), so the test isolates the driver-source change.
+This experiment was built successfully, then tested on-device and **not selected**. The reported input response felt better, but frame pacing was unstable. Stable frame delivery takes priority, so this patch is excluded from the recommended driver and must not replace the known-good Turbo v0.1.1.
 
-The patch allows UBWC for storage images on A6xx by default. Set `TU_UAV_UBWC=0` in the driver process environment to restore Mesa's conservative behavior. It does not change A7xx+ handling. Forcing UBWC on storage images may cause incorrect rendering for unsupported shader access patterns; use the previous Turbo v0.1.1 ZIP as rollback. The generated installable package is named `Dx29-Turnip-Turbo-v0.1.1-A6xx-UAV-UBWC-Experiment.zip` so it cannot be confused with the known-good Turbo v0.1.1 package. This branch is an experimental test candidate and is not part of the public release until physical-device testing confirms correctness and stability.
+The branch and package naming are retained only as an experiment record. Do not use this build as the daily driver. Roll back to [`Dx29-Turnip-Turbo-v0.1.1.zip`](https://github.com/dxa29only4u-ux/Dx29-Turnip/releases/download/v0.1.0-a6xx-profiled-imm-preempt-api29/Dx29-Turnip-Turbo-v0.1.1.zip).
 
 ## Main CI build
 
