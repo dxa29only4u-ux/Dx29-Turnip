@@ -37,9 +37,10 @@ class VertexUniformPatchTests(unittest.TestCase):
         self.assertIn("case nir_instr_type_alu:", result)
         self.assertEqual(result.count(PATCH.MARKER), 1)
 
-    def test_only_inserts_the_cost_gate_before_existing_cost_model(self):
+    def test_only_inserts_gate_and_preserves_existing_cost_model(self):
+        expected = self.source.replace(PATCH.ANCHOR, PATCH.REPLACEMENT, 1)
         result = PATCH.apply_to_source(self.source)
-        self.assertTrue(result.endswith(self.source.split("   /* We'll assume")[1].join([])) is False)
+        self.assertEqual(result, expected)
         self.assertIn("/* We'll assume wave64", result)
         self.assertIn("default:", result)
 
