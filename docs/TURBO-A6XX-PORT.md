@@ -69,3 +69,28 @@ selection) are excluded from this A6xx profile.
 The public v1.3.1 release also contains upstream bug fixes and cache behavior
 changes; these are not represented as ported unless they are separately
 audited and included in this repository's patch series.
+
+## A6xx storage-image UBWC experiment
+
+The follow-up branch `turbo/a6xx-uav-ubwc-experiment` starts from the tested
+Turbo v0.1.1 stack (including the vertex and small-loop experiments) and adds
+one source change in `src/freedreno/vulkan/tu_image.cc`.
+
+Mesa conservatively rejects UBWC for images with
+`VK_IMAGE_USAGE_STORAGE_BIT` when `supports_uav_ubwc` is false. This branch
+allows that path only when the detected GPU generation is A6xx. The override
+is enabled by default; setting `TU_UAV_UBWC=0` in the driver process
+environment restores the original conservative check. A7xx+ behavior is
+unchanged.
+
+This is inspired by the public `seph1709/turnip-a6xx-ubwc` experiment. That
+project reports improvements in some Switch games on an Adreno 642L, but that
+does not establish compatibility or a performance gain for the Storm 4
+Android port. Storage-image shader access patterns vary. The override may
+cause corruption, flicker, missing effects, or crashes when a workload uses
+patterns the hardware path does not safely support.
+
+The compiler profile deliberately retains Turbo v0.1.1's
+`baseline-api29` settings (no additional `-O3`, `-fno-plt`, or LTO flags)
+to isolate the source-level UBWC change. Compare against Turbo v0.1.1 and
+revert immediately if rendering correctness or stability regresses.
