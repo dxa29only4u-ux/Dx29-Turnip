@@ -18,7 +18,7 @@ class CortexA76BuildProfileTests(unittest.TestCase):
 
     def test_profile_keeps_thinlto_and_adds_only_mtune(self):
         self.assertIn(
-            'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then',
+            'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then',
             self.source,
         )
         self.assertIn('export CFLAGS="$CFLAGS -mtune=cortex-a76"', self.source)

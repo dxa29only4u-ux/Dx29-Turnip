@@ -27,7 +27,7 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
         self.assertIn('ninja -C "$BUILD_DIR" -t commands', self.build)
         self.assertIn("Verified Cortex-A76 tuning and ThinLTO on target compile commands.", self.build)
 
-    def test_meson's_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
+    def test_meson_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
         profile_gate = (
             'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" '
             '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" ]]; then'
