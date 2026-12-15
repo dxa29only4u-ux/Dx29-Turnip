@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-pgo-generate-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -47,6 +47,9 @@ ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROF
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip"
 fi
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-ThinLTO-PGO-Instrumented-Loop40-Suballoc.zip"
+fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-experiment" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop48-Experiment.zip"
 fi
@@ -55,6 +58,9 @@ if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop48-suballoc-experiment
 fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Experiment.zip"
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-ThinLTO-PGO-Instrumented-Loop40-Suballoc.zip"
 fi
 
 mkdir -p "$DIST_DIR"
@@ -97,6 +103,10 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO + A6xx Loop40 + Suballoc Trim"
   export DX29_META_DESCRIPTION="Experimental build based on ThinLTO API29 and Turbo v0.1.1, with the A6xx aggressive NIR loop-unroll budget set to 40 (regular limit 32), plus source-checked pipeline/shader suballocation trimming adapted from Droid-Deck Drivers PR #29. The Loop48 override is omitted. Adreno 618 runtime validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo + ThinLTO + PGO Instrumentation (Loop40 + Suballoc)"
+  export DX29_META_DESCRIPTION="Instrumented PGO collection build based on the selected Loop40 + Suballoc baseline. Retains ThinLTO API29, -O3 and -fno-plt, and adds LLVM IR-based -fprofile-generate instrumentation. This build is for collecting representative game workload profiles only; instrumentation overhead is expected and it is not a performance build. LLVM_PROFILE_FILE can override the runtime output path."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
@@ -163,8 +173,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
-Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-flto=thin" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-O3 -fno-plt -flto=thin -fprofile-generate" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-flto=thin -fprofile-generate" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
