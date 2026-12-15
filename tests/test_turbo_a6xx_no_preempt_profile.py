@@ -27,6 +27,17 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
         self.assertIn('ninja -C "$BUILD_DIR" -t commands', self.build)
         self.assertIn("Verified Cortex-A76 tuning and ThinLTO on target compile commands.", self.build)
 
+    def test_meson's_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
+        profile_gate = (
+            'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" '
+            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" ]]; then'
+        )
+        self.assertEqual(self.build.count(profile_gate), 4)
+        self.assertIn("c_args = [", self.build)
+        self.assertIn("cpp_args = [", self.build)
+        self.assertIn("c_link_args = ['-fuse-ld=lld', '-flto=thin']", self.build)
+        self.assertIn("cpp_link_args = ['-fuse-ld=lld', '-flto=thin']", self.build)
+
     def test_package_has_distinct_no_preempt_artifact(self):
         self.assertIn(PROFILE, self.package)
         self.assertIn("Cortex-A76-No-Preempt-Experiment.zip", self.package)
