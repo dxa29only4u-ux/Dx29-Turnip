@@ -180,7 +180,19 @@ endian = 'little'
 
 [properties]
 needs_exe_wrapper = true
+
+[built-in options]
+# Meson cross files do not reliably inherit the exported CFLAGS/CXXFLAGS/LDFLAGS.
+# Apply the selected profile flags here so they reach the Android target compiler.
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
+cat >> "$CROSS_FILE" <<'EOF'
+c_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
+cpp_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
+c_link_args = ['-fuse-ld=lld', '-flto=thin']
+cpp_link_args = ['-fuse-ld=lld', '-flto=thin']
 EOF
+fi
+
 
 cat > "$NATIVE_FILE" <<EOF
 [binaries]
@@ -224,11 +236,19 @@ meson setup "$BUILD_DIR" "$MESA_DIR" \
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
   NINJA_COMMANDS="$ROOT_DIR/work/ninja-commands.txt"
   ninja -C "$BUILD_DIR" -t commands > "$NINJA_COMMANDS"
-  if ! grep -F -- '-mtune=cortex-a76' "$NINJA_COMMANDS" | grep -Fq -- '-c'; then
+  if ! grep -F -- '-mtune=cortex-a76' "$NINJA_COMMANDS" > "$ROOT_DIR/work/cortex-a76-commands.txt"; then
+    echo "ERROR: Cortex-A76 tuning flag was not found in any Ninja command." >&2
+    exit 1
+  fi
+  if ! grep -F -- '-c' "$ROOT_DIR/work/cortex-a76-commands.txt" > /dev/null; then
     echo "ERROR: Cortex-A76 tuning flag was not found in a compile command." >&2
     exit 1
   fi
-  echo "Verified -mtune=cortex-a76 is present on target compile commands."
+  if ! grep -F -- '-flto=thin' "$ROOT_DIR/work/cortex-a76-commands.txt" > /dev/null; then
+    echo "ERROR: ThinLTO was not found alongside Cortex-A76 compile commands." >&2
+    exit 1
+  fi
+  echo "Verified Cortex-A76 tuning and ThinLTO on target compile commands."
 fi
 
 meson compile -C "$BUILD_DIR" -j "$BUILD_JOBS"
