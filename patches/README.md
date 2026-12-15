@@ -1,0 +1,36 @@
+# Patch stack
+
+Patches and narrowly scoped source transforms are kept outside the Mesa checkout and applied in the explicit order listed by series.txt.
+
+Each entry must include:
+- upstream issue/MR or original author/source;
+- exact Mesa base commit tested;
+- affected GPU generation(s);
+- technical rationale and expected behavior;
+- test evidence and known regressions;
+- whether it is stable or experimental.
+
+The apply script supports:
+- `.patch`: requires a successful `git apply --check` before application;
+- `.py`: an explicit, source-checked transform that must fail on unexpected source changes.
+
+The current experimental A6xx entry is Mesa MR 46926 by Danylo Piliaiev. It narrows the D32S8 EARLY_Z_LATE_Z workaround to draws with stencil testing enabled, preserving the A630/A650 hang safeguard while avoiding an unnecessary LATE_Z fallback otherwise. It may only help workloads that exercise this exact D32S8 + fragment-discard path; a measurable game uplift is not guaranteed.
+
+Do not add speculative register values, GPU IDs, broad memory-policy overrides, or undocumented performance tweaks.
+
+
+## ThinLTO A6xx loop48 experiment
+
+The follow-up branch `turbo/a6xx-thinlto-loop48-experiment` starts from the user-tested ThinLTO API29 Turbo stack. It changes only the existing A6xx aggressive NIR loop-unroll cap from 40 to 48, retaining the `compiler->gen == 6` guard. The regular unroll limit stays 32. This may increase shader code size or register pressure; no performance gain is assumed. The patch is source-checked and covered by unit tests. Keep it experimental until physically tested.
+
+## Pipeline/shader suballocation trim experiment
+
+Branch turbo/a6xx-thinlto-loop48-suballoc-experiment is based on the user-selected ThinLTO + Loop48 build and adds only a6xx_pipeline_suballoc_trim.py. The transform is adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29), which addresses oversized Turnip pipeline/shader command-stream suballocations.
+
+The transform makes the emitted command-stream tail reusable only when its allocation is still the suballocator's current tail, and skips variable-count descriptor bindings in the command-size estimate. It preserves A6xx load-state space because A6xx emits that state; the reservation is omitted on later generations that do not emit it. It is source-checked and unit-tested. This targets memory allocation behavior and pipeline construction, not direct shader throughput. The reference PR's in-device validation was on Adreno 830 / Detroit: Become Human; no Adreno 618 result is claimed. Keep it experimental until it passes CI and physical-device tests.
+
+## ThinLTO + Loop40 + suballocation trim comparison
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` retains the user-tested ThinLTO API29 Turbo stack, the A6xx Loop40 patch `faux123_a6xx_small_loop_layout.py`, and pipeline/shader suballocation trimming. It deliberately omits `turbo_a6xx_loop_unroll_48.py` from `series.txt`, so the aggressive A6xx NIR unroll budget stays at 40. The regular budget remains 32.
+
+This branch exists to compare Loop40 against the prior Loop48 + Suballoc build while keeping the suballocation patch constant. The Loop48 branch is retained unchanged. No runtime result is assumed before device testing.
