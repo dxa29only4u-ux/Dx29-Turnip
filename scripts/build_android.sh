@@ -140,7 +140,10 @@ mkdir -p "$ROOT_DIR/work"
 {
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
-  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
+    printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -fprofile-generate\n'
+    printf 'LDFLAGS additions: -flto=thin -fprofile-generate\n'
+  elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin\n'
     printf 'LDFLAGS additions: -flto=thin\n'
   elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
