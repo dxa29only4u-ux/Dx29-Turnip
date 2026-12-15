@@ -169,3 +169,22 @@ This separate candidate starts from the selected Loop40 + ThinLTO + Suballoc bas
 **Branch:** [turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt)
 
 This candidate is based on the Cortex-A76 Loop40 + Suballoc build and removes only Dx29's default `PREEMPT_OPTIMIZE` patch. ThinLTO, `-mtune=cortex-a76`, PROFILED_IMM autotuning, vertex-uniform handling, Loop40 and Suballoc Trim remain unchanged. The goal is to compare render throughput and 1% low against the Cortex-A76 build while watching for worse system/compositor responsiveness or frame pacing. Runtime validation pending; keep the selected baseline and stable releases unchanged.
+
+
+## Cortex-A76 No-Preempt — device test record
+
+**Branch:** [`turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt`](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt)  
+**Build:** [GitHub Actions run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689) — passed Android ARM64 build, AdrenoTools packaging, and static package validation.  
+**Package:** `Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Cortex-A76-No-Preempt-Experiment.zip`
+
+User-reported in-game results on the target device:
+
+| Metric | Result |
+|---|---:|
+| Average FPS | 30–32 |
+| 1% low | 27 |
+| Stutter | None noticed |
+| FPS drops | Less frequent |
+| Input response | Excellent |
+
+This is the strongest reported result among the recent Loop40 experiments. It remains a device-specific experimental candidate, not a universal performance claim. Keep the selected Loop40 + Suballoc base branch and public releases unchanged until repeat testing confirms the result.

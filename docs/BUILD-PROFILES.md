@@ -88,3 +88,8 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76` starts from the user-sele
 ## Cortex-A76 no-preempt comparison
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created from the Cortex-A76 candidate. Its only GPU-source change is removing `patches/a6xx_preempt_optimize.py` from the active patch manifest; it retains `PROFILED_IMM`, D32S8 narrowing, vertex-uniform NIR handling, Loop40, and Suballoc Trim. The compiler configuration is unchanged: Android API 29, ThinLTO, and `-mtune=cortex-a76`. Mesa documents that preemption optimization can reduce render-pass performance while improving system/compositor responsiveness, so this A/B test checks whether removing that mitigation improves throughput or 1% low. Reject it if compositor responsiveness, slowmo, frame pacing, input, or stability regresses. Runtime validation pending.
+
+
+## Cortex-A76 No-Preempt — device test record
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` passed CI build, AdrenoTools packaging, and static ZIP validation in [run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689). The user then tested the package in-game and reported average 30–32 FPS, 1% low 27 FPS, no noticeable stutter, less frequent FPS drops, and excellent input response. This is currently the strongest reported result for this device/game combination. It remains an experimental candidate pending repeatability checks; it does not replace the selected Loop40 + Suballoc baseline or public releases.
