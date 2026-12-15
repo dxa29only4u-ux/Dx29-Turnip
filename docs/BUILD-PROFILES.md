@@ -77,3 +77,7 @@ The expected effect is lower or more reusable allocation footprint during pipeli
 Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` contains the selected Loop40 + Suballoc patch stack. It keeps the A6xx generation-gated Loop40 transform and Suballoc Trim transform, while omitting the Loop48 override from the active patch manifest. The resulting aggressive unroll budget is 40 on A6xx; the regular unroll budget remains 32. ThinLTO flags and all other Turbo patches are unchanged.
 
 The user tested this combination and reported better stability, so `turbo/a6xx-thinlto-loop40-suballoc-base` is now the working base for subsequent isolated experiments. The base branch is an alias of the tested Loop40 + Suballoc source state with its baseline designation documented. Keep Loop48 variants as comparison candidates and preserve the public releases unchanged.
+
+## ThinLTO + PGO instrumentation collection
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument` is based on the selected Loop40 + Suballoc base. It retains API29, `-O3 -fno-plt -flto=thin`, and adds LLVM IR-based `-fprofile-generate` to compiler and linker flags. This is an instrumented data-collection build only; it carries profiling overhead and must not be benchmarked as a performance candidate. See [PGO collection instructions](PGO-COLLECTION.md). A separate PGO-use build can only be produced after representative `.profraw` data is collected, validated, and merged to `.profdata`.
