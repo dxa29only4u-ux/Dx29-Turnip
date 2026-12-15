@@ -31,4 +31,4 @@ class ThinLTOPGOInstrumentProfileTests(unittest.TestCase):
         self.assertIn("not a performance build", PACKAGE)
 
 if __name__ == "__main__":
-    unittest.main()
+unittest.main()
