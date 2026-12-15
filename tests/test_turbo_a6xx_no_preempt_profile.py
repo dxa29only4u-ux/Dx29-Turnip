@@ -19,7 +19,7 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
         self.assertNotIn("patches/a6xx_preempt_optimize.py", self.series)
 
     def test_profile_uses_api29_and_cortex_a76_thinlto(self):
-        self.assertIn(f"{PROFILE}) PROFILE_COMPILE_API=29", self.build)
+        self.assertIn(f"{PROFILE}|turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29) PROFILE_COMPILE_API=29", self.build)
         self.assertIn(PROFILE, self.build)
         self.assertIn("-mtune=cortex-a76", self.build)
         self.assertIn("-flto=thin", self.build)
@@ -30,7 +30,8 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
     def test_meson_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
         profile_gate = (
             'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" '
-            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" ]]; then'
+            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" '
+            '|| "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" ]]; then'
         )
         self.assertEqual(self.build.count(profile_gate), 4)
         self.assertIn("c_args = [", self.build)

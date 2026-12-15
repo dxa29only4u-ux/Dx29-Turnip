@@ -22,6 +22,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo/a6xx-thinlto-loop40-suballoc-base` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Selected working base for subsequent isolated A6xx Turbo experiments. |
 | `turbo-a6xx-thinlto-cortex-a76-api29` | 29 | Loop40 + Suballoc base with `-O3 -fno-plt -flto=thin -mtune=cortex-a76`; linker `-flto=thin` | Isolate Cortex-A76 instruction-scheduling tuning without changing the AArch64 target ISA. |
 | `turbo-a6xx-thinlto-cortex-a76-no-preempt-api29` | 29 | Same Cortex-A76 compiler flags and Loop40 + Suballoc stack, but excludes the Dx29 `PREEMPT_OPTIMIZE` default patch | Compare render-pass throughput and frame pacing without Dx29's preemption-latency mitigation. |
+| `turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29` | 29 | Same No-Preempt profile plus A6xx-only depth-only pre-raster output stripping | Test removing unconsumed varying stores and their dead shader calculations without changing normal fragment-shader pipelines. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -93,3 +94,12 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created fro
 ## Cortex-A76 No-Preempt — device test record
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` passed CI build, AdrenoTools packaging, and static ZIP validation in [run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689). The user then tested the package in-game and reported average 30–32 FPS, 1% low 27 FPS, no noticeable stutter, less frequent FPS drops, and excellent input response. This is currently the strongest reported result for this device/game combination. It remains an experimental candidate pending repeatability checks; it does not replace the selected Loop40 + Suballoc baseline or public releases.
+
+
+## A6xx depth-only shader output stripping experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip` starts from the device-tested Cortex-A76 No-Preempt profile. It adds one source transform in `tu_shader.cc`: only on A6xx, when a pipeline has no fragment shader, it removes stores to user varying outputs from the last pre-raster shader stage, then runs NIR dead-code elimination and dead-control-flow cleanup.
+
+The transform retains position, point size, clip/cull distances, layer, viewport, primitive shading rate, clip vertex and view index. It skips pipeline-library compilations and shaders with transform-feedback outputs. It does not alter fragment-shader pipelines, the GMEM/SYSMEM estimator, preemption, cache flushes, synchronization, or the compiler/linker recipe.
+
+The expected benefit is less shader work on depth-only pipelines such as shadow/depth passes. This is a source-level optimization hypothesis; no FPS, frame-time, or input benefit is assumed before device testing. Compare average FPS, 1% low, stutter, drops/slowmo, image correctness, crashes and input response against the parent No-Preempt build. Reject it on any regression.
