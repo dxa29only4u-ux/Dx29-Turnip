@@ -28,7 +28,10 @@ class CortexA76BuildProfileTests(unittest.TestCase):
 
     def test_build_audits_meson_actual_compile_commands(self):
         self.assertIn('ninja -C "$BUILD_DIR" -t commands', self.source)
-        self.assertIn("Verified -mtune=cortex-a76 is present on target compile commands.", self.source)
+        self.assertIn(
+            "Verified Cortex-A76 tuning and ThinLTO on target compile commands.",
+            self.source,
+        )
 
     def test_profile_does_not_raise_the_instruction_set_target(self):
         self.assertNotIn("-mcpu=cortex-a76", self.source)
