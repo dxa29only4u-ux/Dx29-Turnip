@@ -188,3 +188,12 @@ User-reported in-game results on the target device:
 | Input response | Excellent |
 
 This is the strongest reported result among the recent Loop40 experiments. It remains a device-specific experimental candidate, not a universal performance claim. Keep the selected Loop40 + Suballoc base branch and public releases unchanged until repeat testing confirms the result.
+
+
+## Current experimental base — Cortex-A76 No-Preempt
+
+**Base branch:** [turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt)
+
+The user selected this as the new working base after reporting 30–32 FPS, 1% low 27, no noticeable stutter, fewer FPS drops, and excellent input response. It retains ThinLTO, `-mtune=cortex-a76`, A6xx Loop40, Suballoc Trim, D32S8 narrowing, vertex-uniform handling, and PROFILED_IMM, with Dx29's PREEMPT_OPTIMIZE default excluded.
+
+**Next isolated test:** [Cortex-A76 No-Preempt + GMEM BW10](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-gmem-bw10) changes only the GMEM bandwidth estimator weighting from 11 to 10, adapted from Droid-Deck Drivers. It does not force GMEM/SYSMEM. This is an untested experiment; keep the No-Preempt parent as the selected base unless the new build passes CI and device testing.
