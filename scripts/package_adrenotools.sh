@@ -106,7 +106,7 @@ if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment
 fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo + ThinLTO + PGO Instrumentation (Loop40 + Suballoc)"
-  export DX29_META_DESCRIPTION="Instrumented PGO collection build based on the selected Loop40 + Suballoc baseline. Retains ThinLTO API29, -O3 and -fno-plt, and adds LLVM IR-based -fprofile-generate instrumentation. This build is for collecting representative game workload profiles only; instrumentation overhead is expected and it is not a performance build. LLVM_PROFILE_FILE can override the runtime output path."
+  export DX29_META_DESCRIPTION="Instrumented PGO collection build based on the selected Loop40 + Suballoc baseline. Retains ThinLTO API29, -O3 and -fno-plt, and adds LLVM IR-based -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo instrumentation. This build is for collecting representative game workload profiles only; instrumentation overhead is expected and it is not a performance build. LLVM profile output directory is embedded as /storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo; the game process must run under package com.naruto.storm4evo and have write access."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
@@ -173,8 +173,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-O3 -fno-plt -flto=thin -fprofile-generate" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
-Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-flto=thin -fprofile-generate" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-flto=thin" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]] && echo "-flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
