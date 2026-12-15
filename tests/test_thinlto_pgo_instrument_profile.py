@@ -10,8 +10,8 @@ SERIES = (ROOT / "patches/series.txt").read_text(encoding="utf-8")
 class ThinLTOPGOInstrumentProfileTests(unittest.TestCase):
     def test_instrumentation_keeps_thinlto_and_loop40_base(self):
         self.assertIn("turbo-a6xx-thinlto-pgo-generate-api29", BUILD)
-        self.assertIn("-flto=thin -fprofile-generate", BUILD)
-        self.assertIn("-O3 -fno-plt -flto=thin -fprofile-generate", BUILD)
+        self.assertIn("-flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo", BUILD)
+        self.assertIn("-O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo", BUILD)
         self.assertIn("patches/faux123_a6xx_small_loop_layout.py", SERIES)
         self.assertIn("patches/a6xx_pipeline_suballoc_trim.py", SERIES)
         self.assertNotIn("patches/turbo_a6xx_loop_unroll_48.py", SERIES)
