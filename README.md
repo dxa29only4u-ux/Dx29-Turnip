@@ -155,3 +155,10 @@ A successful compile and static package check are not sufficient for a stable pu
 - [Mesa source](https://gitlab.freedesktop.org/mesa/mesa)
 - [AdrenoTools](https://github.com/bylaws/AdrenoToolsDrivers)
 - [Reference build layout](https://github.com/The412Banner/Banners-Turnip)
+
+
+## CPU tuning experiment — Cortex-A76
+
+**Branch:** [turbo/a6xx-thinlto-loop40-suballoc-cortex-a76](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76)
+
+This separate candidate starts from the selected Loop40 + ThinLTO + Suballoc base and adds only `-mtune=cortex-a76` for C/C++ compilation. The build checks that Meson propagated the flag to target compile commands. It keeps the generic AArch64 instruction-set target (no `-mcpu` or raised `-march`). This is a CPU code-generation experiment, not a proven FPS improvement; runtime results are pending.

@@ -8,11 +8,11 @@ INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-cortex-a76-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
-    echo "Supported profiles: baseline-api29, banners-standard-api34, performance-thinlto, performance-api29-no-lto, a6xx-d32s8-narrow-api29, a6xx-profiled-autotune-api29, a6xx-profiled-preempt-api29, a6xx-profiled-imm-preempt-api29, turbo-a6xx-api29, turbo-a6xx-thinlto-api29" >&2
+    echo "Supported profiles: baseline-api29, banners-standard-api34, performance-thinlto, performance-api29-no-lto, a6xx-d32s8-narrow-api29, a6xx-profiled-autotune-api29, a6xx-profiled-preempt-api29, a6xx-profiled-imm-preempt-api29, turbo-a6xx-api29, turbo-a6xx-thinlto-api29, turbo-a6xx-thinlto-cortex-a76-api29" >&2
     exit 2
     ;;
 esac
@@ -123,7 +123,7 @@ export CXXFLAGS="$CFLAGS"
 
 # Keep ThinLTO isolated to its own Turbo experiment profile (API29).
 # The known-good Turbo v0.1.1 build does not use LTO.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
   export LDFLAGS="-fuse-ld=lld -flto=thin"
   export CFLAGS="$CFLAGS -O3 -fno-plt -flto=thin"
   export CXXFLAGS="$CXXFLAGS -O3 -fno-plt -flto=thin"
@@ -132,11 +132,20 @@ elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROF
   export CXXFLAGS="$CXXFLAGS -O3 -fno-plt"
 fi
 
+# Tune instruction scheduling for Cortex-A76 without changing the generic AArch64 ISA target.
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
+  export CFLAGS="$CFLAGS -mtune=cortex-a76"
+  export CXXFLAGS="$CXXFLAGS -mtune=cortex-a76"
+fi
+
 mkdir -p "$ROOT_DIR/work"
 {
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
-  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
+    printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -mtune=cortex-a76\n'
+    printf 'LDFLAGS additions: -flto=thin\n'
+  elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin\n'
     printf 'LDFLAGS additions: -flto=thin\n'
   elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]]; then
@@ -210,6 +219,17 @@ meson setup "$BUILD_DIR" "$MESA_DIR" \
   -Dvulkan-beta=true \
   -Dfreedreno-kmds=kgsl \
   -Dvideo-codecs=
+
+# Confirm Meson propagated the target tuning flag to actual compile commands.
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
+  NINJA_COMMANDS="$ROOT_DIR/work/ninja-commands.txt"
+  ninja -C "$BUILD_DIR" -t commands > "$NINJA_COMMANDS"
+  if ! grep -F -- '-mtune=cortex-a76' "$NINJA_COMMANDS" | grep -Fq -- '-c'; then
+    echo "ERROR: Cortex-A76 tuning flag was not found in a compile command." >&2
+    exit 1
+  fi
+  echo "Verified -mtune=cortex-a76 is present on target compile commands."
+fi
 
 meson compile -C "$BUILD_DIR" -j "$BUILD_JOBS"
 meson install -C "$BUILD_DIR"

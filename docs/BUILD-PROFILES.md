@@ -20,6 +20,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo/a6xx-thinlto-loop48-experiment` | 29 | ThinLTO Turbo stack plus A6xx-only aggressive NIR loop-unroll budget 48 (previously 40); normal budget remains 32 | Test whether a slightly higher eligible-loop unroll budget improves GPU shader execution without frame-pacing or code-size regressions. |
 | `turbo/a6xx-thinlto-loop48-suballoc-experiment` | 29 | User-selected ThinLTO + Loop48 baseline plus pipeline/shader command-stream suballocation trimming | Test whether trimming unused pipeline/shader BO tails reduces memory waste without affecting frame pacing or rendering correctness; no FPS gain is assumed. |
 | `turbo/a6xx-thinlto-loop40-suballoc-base` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Selected working base for subsequent isolated A6xx Turbo experiments. |
+| `turbo-a6xx-thinlto-cortex-a76-api29` | 29 | Loop40 + Suballoc base with `-O3 -fno-plt -flto=thin -mtune=cortex-a76`; linker `-flto=thin` | Isolate Cortex-A76 instruction-scheduling tuning without changing the AArch64 target ISA. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -77,3 +78,7 @@ The expected effect is lower or more reusable allocation footprint during pipeli
 Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` contains the selected Loop40 + Suballoc patch stack. It keeps the A6xx generation-gated Loop40 transform and Suballoc Trim transform, while omitting the Loop48 override from the active patch manifest. The resulting aggressive unroll budget is 40 on A6xx; the regular unroll budget remains 32. ThinLTO flags and all other Turbo patches are unchanged.
 
 The user tested this combination and reported better stability, so `turbo/a6xx-thinlto-loop40-suballoc-base` is now the working base for subsequent isolated experiments. The base branch is an alias of the tested Loop40 + Suballoc source state with its baseline designation documented. Keep Loop48 variants as comparison candidates and preserve the public releases unchanged.
+
+## Cortex-A76 CPU tuning experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76` starts from the user-selected Loop40 + Suballoc base. It changes only the target compiler tuning by adding `-mtune=cortex-a76` to C and C++ compilation while retaining API 29, ThinLTO, and the existing source patch series. It does not use `-mcpu` or raise `-march`, so the generated driver remains within the repository's generic AArch64 instruction-set target. The tuning may improve scheduling on the Snapdragon 720G's A76-class performance cores, but could be neutral or worse when work runs on its efficiency cores. Reject the candidate if compilation flags are missing, or if device testing shows regressions in 1% low, stutter, input response, correctness, or stability. No FPS gain is assumed before testing.
