@@ -8,7 +8,7 @@ INSTALL_DIR="$ROOT_DIR/work/install-android-aarch64"
 NDK_VERSION="${ANDROID_NDK_VERSION:-r29}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -123,7 +123,7 @@ export CXXFLAGS="$CFLAGS"
 
 # Keep ThinLTO isolated to its own Turbo experiment profile (API29).
 # The known-good Turbo v0.1.1 build does not use LTO.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
   export LDFLAGS="-fuse-ld=lld -flto=thin"
   export CFLAGS="$CFLAGS -O3 -fno-plt -flto=thin"
   export CXXFLAGS="$CXXFLAGS -O3 -fno-plt -flto=thin"
@@ -133,7 +133,7 @@ elif [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROF
 fi
 
 # Tune instruction scheduling for Cortex-A76 without changing the generic AArch64 ISA target.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29" ]]; then
   export CFLAGS="$CFLAGS -mtune=cortex-a76"
   export CXXFLAGS="$CXXFLAGS -mtune=cortex-a76"
 fi
@@ -142,7 +142,7 @@ mkdir -p "$ROOT_DIR/work"
 {
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
-  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -mtune=cortex-a76\n'
     printf 'LDFLAGS additions: -flto=thin\n'
   elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
@@ -184,7 +184,7 @@ EOF
 
 # Meson cross files do not reliably inherit exported CFLAGS/CXXFLAGS/LDFLAGS.
 # Apply the selected profile flags directly through built-in options.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29" ]]; then
 cat >> "$CROSS_FILE" <<'EOF'
 [built-in options]
 c_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
@@ -234,7 +234,7 @@ meson setup "$BUILD_DIR" "$MESA_DIR" \
   -Dvideo-codecs=
 
 # Confirm Meson propagated the target tuning flag to actual compile commands.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29" ]]; then
   NINJA_COMMANDS="$ROOT_DIR/work/ninja-commands.txt"
   ninja -C "$BUILD_DIR" -t commands > "$NINJA_COMMANDS"
   if ! grep -F -- '-mtune=cortex-a76' "$NINJA_COMMANDS" > "$ROOT_DIR/work/cortex-a76-commands.txt"; then
