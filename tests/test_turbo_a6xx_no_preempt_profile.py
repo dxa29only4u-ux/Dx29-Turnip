@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29"
+GMEM_BW10_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-gmem-bw10-api29"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt"
 
 
@@ -30,13 +31,24 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
     def test_meson_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
         profile_gate = (
             'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" '
-            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" ]]; then'
+            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" '
+            '|| "$DX29_BUILD_PROFILE" == "' + GMEM_BW10_PROFILE + '" ]]; then'
         )
         self.assertEqual(self.build.count(profile_gate), 4)
         self.assertIn("c_args = [", self.build)
         self.assertIn("cpp_args = [", self.build)
         self.assertIn("c_link_args = ['-fuse-ld=lld', '-flto=thin']", self.build)
         self.assertIn("cpp_link_args = ['-fuse-ld=lld', '-flto=thin']", self.build)
+
+    def test_gmem_bw10_profile_is_registered_and_keeps_cortex_a76_thinlto(self):
+        self.assertIn(f"{GMEM_BW10_PROFILE}) PROFILE_COMPILE_API=29", self.build)
+        self.assertGreaterEqual(self.build.count(GMEM_BW10_PROFILE), 6)
+        self.assertIn("-mtune=cortex-a76", self.build)
+        self.assertIn("-flto=thin", self.build)
+        self.assertIn(GMEM_BW10_PROFILE, self.package)
+        self.assertIn("GMEM-BW10-Experiment.zip", self.package)
+        self.assertIn("(gmem_bandwidth * 10 + total_draw_call_bandwidth) / 10", self.package)
+        self.assertIn("PROFILED_IMM profiled GMEM/SYSMEM autotuning", self.package)
 
     def test_package_has_distinct_no_preempt_artifact(self):
         self.assertIn(PROFILE, self.package)
