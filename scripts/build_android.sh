@@ -141,8 +141,8 @@ mkdir -p "$ROOT_DIR/work"
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
   if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
-    printf 'Meson cross-file compile args: -O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo -fprofile-continuous\\n'
-    printf 'Meson cross-file link args: -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo -fprofile-continuous\\n'
+    printf 'Meson cross-file compile args: -O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo -fprofile-continuous\n'
+    printf 'Meson cross-file link args: -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo -fprofile-continuous\n'
   elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin\n'
     printf 'LDFLAGS additions: -flto=thin\n'
@@ -240,13 +240,13 @@ if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
     echo "ERROR: PGO instrumentation flags are missing from generated Ninja commands." >&2
     exit 1
   fi
-  COMPILE_AUDIT="$(grep -F -- "$PGO_FLAG" <<< "$NINJA_COMMANDS" | grep -E -- '(^|[[:space:]])-c([[:space:]]|$)' | head -n 1 || true)"
-  LINK_AUDIT="$(grep -F -- "$PGO_FLAG" <<< "$NINJA_COMMANDS" | grep -F -- 'libvulkan_freedreno.so' | grep -vE -- '(^|[[:space:]])-c([[:space:]]|$)' | head -n 1 || true)"
+  COMPILE_AUDIT="$(grep -F -- "$PGO_FLAG" <<< "$NINJA_COMMANDS" | grep -F -- "-fprofile-continuous" | grep -E -- '(^|[[:space:]])-c([[:space:]]|$)' | head -n 1 || true)"
+  LINK_AUDIT="$(grep -F -- "$PGO_FLAG" <<< "$NINJA_COMMANDS" | grep -F -- "-fprofile-continuous" | grep -F -- 'libvulkan_freedreno.so' | grep -vE -- '(^|[[:space:]])-c([[:space:]]|$)' | head -n 1 || true)"
   if [[ -z "$COMPILE_AUDIT" || -z "$LINK_AUDIT" ]]; then
     echo "ERROR: PGO flags were not found in both compile and final driver link commands." >&2
     exit 1
   fi
-  printf 'PGO compile command audit: passed\\nPGO driver link command audit: passed\\n' | tee "$ROOT_DIR/work/pgo-command-audit.txt"
+  printf 'PGO compile command audit: passed\nPGO driver link command audit: passed\n' | tee "$ROOT_DIR/work/pgo-command-audit.txt"
 fi
 
 meson compile -C "$BUILD_DIR" -j "$BUILD_JOBS"
