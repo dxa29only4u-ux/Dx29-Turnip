@@ -124,9 +124,9 @@ export CXXFLAGS="$CFLAGS"
 # Keep ThinLTO isolated to its own Turbo experiment profile (API29).
 # The known-good Turbo v0.1.1 build does not use LTO.
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
-  export LDFLAGS="-fuse-ld=lld -flto=thin -fprofile-generate"
-  export CFLAGS="$CFLAGS -O3 -fno-plt -flto=thin -fprofile-generate"
-  export CXXFLAGS="$CXXFLAGS -O3 -fno-plt -flto=thin -fprofile-generate"
+  export LDFLAGS="-fuse-ld=lld -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo"
+  export CFLAGS="$CFLAGS -O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo"
+  export CXXFLAGS="$CXXFLAGS -O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo"
 elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
   export LDFLAGS="-fuse-ld=lld -flto=thin"
   export CFLAGS="$CFLAGS -O3 -fno-plt -flto=thin"
@@ -141,8 +141,8 @@ mkdir -p "$ROOT_DIR/work"
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
   if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-pgo-generate-api29" ]]; then
-    printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -fprofile-generate\n'
-    printf 'LDFLAGS additions: -flto=thin -fprofile-generate\n'
+    printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo\n'
+    printf 'LDFLAGS additions: -flto=thin -fprofile-generate=/storage/emulated/0/Android/data/com.naruto.storm4evo/files/dx29-pgo\n'
   elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin\n'
     printf 'LDFLAGS additions: -flto=thin\n'
