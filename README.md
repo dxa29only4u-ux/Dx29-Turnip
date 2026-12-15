@@ -155,3 +155,10 @@ A successful compile and static package check are not sufficient for a stable pu
 - [Mesa source](https://gitlab.freedesktop.org/mesa/mesa)
 - [AdrenoTools](https://github.com/bylaws/AdrenoToolsDrivers)
 - [Reference build layout](https://github.com/The412Banner/Banners-Turnip)
+
+
+## New experiment — ThinLTO + PGO instrumentation
+
+**Collection branch:** [turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument)
+
+This branch starts from the selected Loop40 + Suballoc base and retains ThinLTO API29 while adding LLVM `-fprofile-generate` instrumentation. It is only for collecting a representative Storm 4 workload profile; instrumentation overhead is expected, so its FPS and latency are not valid performance results. Follow [PGO collection instructions](docs/PGO-COLLECTION.md). The optimized PGO build is a separate stage and must wait for a validated `.profdata` collected from the instrumented driver.
