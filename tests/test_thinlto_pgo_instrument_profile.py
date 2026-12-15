@@ -1,0 +1,30 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = (ROOT / "scripts/build_android.sh").read_text(encoding="utf-8")
+PACKAGE = (ROOT / "scripts/package_adrenotools.sh").read_text(encoding="utf-8")
+WORKFLOW = (ROOT / ".github/workflows/manual-android.yml").read_text(encoding="utf-8")
+SERIES = (ROOT / "patches/series.txt").read_text(encoding="utf-8")
+
+class ThinLTOPGOInstrumentProfileTests(unittest.TestCase):
+    def test_instrumentation_keeps_thinlto_and_loop40_base(self):
+        self.assertIn("turbo-a6xx-thinlto-pgo-generate-api29", BUILD)
+        self.assertIn("-flto=thin -fprofile-generate", BUILD)
+        self.assertIn("-O3 -fno-plt -flto=thin -fprofile-generate", BUILD)
+        self.assertIn("patches/faux123_a6xx_small_loop_layout.py", SERIES)
+        self.assertIn("patches/a6xx_pipeline_suballoc_trim.py", SERIES)
+        self.assertNotIn("patches/turbo_a6xx_loop_unroll_48.py", SERIES)
+
+    def test_workflow_routes_experiment_branch_to_pgo_profile(self):
+        self.assertIn("turbo/a6xx-thinlto-loop40-suballoc-pgo-instrument", WORKFLOW)
+        self.assertIn("turbo-a6xx-thinlto-pgo-generate-api29", WORKFLOW)
+
+    def test_package_is_marked_as_instrumentation_not_performance(self):
+        self.assertIn("PGO Instrumentation", PACKAGE)
+        self.assertIn("fprofile-generate", PACKAGE)
+        self.assertIn("not a performance build", PACKAGE)
+
+
+if __name__ == "__main__":
+    unittest.main()
