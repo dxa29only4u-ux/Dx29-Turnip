@@ -93,3 +93,10 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created fro
 ## Cortex-A76 No-Preempt — device test record
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` passed CI build, AdrenoTools packaging, and static ZIP validation in [run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689). The user then tested the package in-game and reported average 30–32 FPS, 1% low 27 FPS, no noticeable stutter, less frequent FPS drops, and excellent input response. This is currently the strongest reported result for this device/game combination. It remains an experimental candidate pending repeatability checks; it does not replace the selected Loop40 + Suballoc baseline or public releases.
+
+
+## Cortex-A76 No-Preempt + GMEM bandwidth estimator experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-gmem-bw10` is based on the user-selected Cortex-A76 No-Preempt candidate. It adds one isolated change adapted from Droid-Deck/Drivers: the GMEM bandwidth estimator weighting changes from `(old * 11 + sample) / 10` to `(old * 10 + sample) / 10`. It does not force GMEM or SYSMEM; the existing A6xx `PROFILED_IMM` autotuner remains enabled. The change is an estimator adjustment, not a measured performance improvement. Compare average FPS, 1% low, drop frequency, frame pacing, input response, rendering correctness, and stability against the No-Preempt parent. Reject it if any metric regresses. Build and runtime validation are pending.
+
+**Working-base designation:** the user selected `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` as the new working base after reporting 30–32 FPS, 1% low 27, no noticeable stutter, fewer drops, and excellent input response. The GMEM bandwidth branch is a child experiment only; it does not replace that parent until the new package is built and tested.
