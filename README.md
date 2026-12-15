@@ -162,3 +162,10 @@ A successful compile and static package check are not sufficient for a stable pu
 **Branch:** [turbo/a6xx-thinlto-loop40-suballoc-cortex-a76](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76)
 
 This separate candidate starts from the selected Loop40 + ThinLTO + Suballoc base and adds only `-mtune=cortex-a76` for C/C++ compilation. The build checks that Meson propagated the flag to target compile commands. It keeps the generic AArch64 instruction-set target (no `-mcpu` or raised `-march`). This is a CPU code-generation experiment, not a proven FPS improvement; runtime results are pending.
+
+
+## Cortex-A76 no-preempt comparison
+
+**Branch:** [turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt](https://github.com/dxa29only4u-ux/Dx29-Turnip/tree/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt)
+
+This candidate is based on the Cortex-A76 Loop40 + Suballoc build and removes only Dx29's default `PREEMPT_OPTIMIZE` patch. ThinLTO, `-mtune=cortex-a76`, PROFILED_IMM autotuning, vertex-uniform handling, Loop40 and Suballoc Trim remain unchanged. The goal is to compare render throughput and 1% low against the Cortex-A76 build while watching for worse system/compositor responsiveness or frame pacing. Runtime validation pending; keep the selected baseline and stable releases unchanged.

@@ -21,6 +21,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo/a6xx-thinlto-loop48-suballoc-experiment` | 29 | User-selected ThinLTO + Loop48 baseline plus pipeline/shader command-stream suballocation trimming | Test whether trimming unused pipeline/shader BO tails reduces memory waste without affecting frame pacing or rendering correctness; no FPS gain is assumed. |
 | `turbo/a6xx-thinlto-loop40-suballoc-base` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Selected working base for subsequent isolated A6xx Turbo experiments. |
 | `turbo-a6xx-thinlto-cortex-a76-api29` | 29 | Loop40 + Suballoc base with `-O3 -fno-plt -flto=thin -mtune=cortex-a76`; linker `-flto=thin` | Isolate Cortex-A76 instruction-scheduling tuning without changing the AArch64 target ISA. |
+| `turbo-a6xx-thinlto-cortex-a76-no-preempt-api29` | 29 | Same Cortex-A76 compiler flags and Loop40 + Suballoc stack, but excludes the Dx29 `PREEMPT_OPTIMIZE` default patch | Compare render-pass throughput and frame pacing without Dx29's preemption-latency mitigation. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -82,3 +83,8 @@ The user tested this combination and reported better stability, so `turbo/a6xx-t
 ## Cortex-A76 CPU tuning experiment
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76` starts from the user-selected Loop40 + Suballoc base. It changes only the target compiler tuning by adding `-mtune=cortex-a76` to C and C++ compilation while retaining API 29, ThinLTO, and the existing source patch series. It does not use `-mcpu` or raise `-march`, so the generated driver remains within the repository's generic AArch64 instruction-set target. The tuning may improve scheduling on the Snapdragon 720G's A76-class performance cores, but could be neutral or worse when work runs on its efficiency cores. Reject the candidate if compilation flags are missing, or if device testing shows regressions in 1% low, stutter, input response, correctness, or stability. No FPS gain is assumed before testing.
+
+
+## Cortex-A76 no-preempt comparison
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created from the Cortex-A76 candidate. Its only GPU-source change is removing `patches/a6xx_preempt_optimize.py` from the active patch manifest; it retains `PROFILED_IMM`, D32S8 narrowing, vertex-uniform NIR handling, Loop40, and Suballoc Trim. The compiler configuration is unchanged: Android API 29, ThinLTO, and `-mtune=cortex-a76`. Mesa documents that preemption optimization can reduce render-pass performance while improving system/compositor responsiveness, so this A/B test checks whether removing that mitigation improves throughput or 1% low. Reject it if compositor responsiveness, slowmo, frame pacing, input, or stability regresses. Runtime validation pending.
