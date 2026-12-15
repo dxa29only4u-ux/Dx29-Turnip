@@ -1,6 +1,0 @@
-# Local source/build workspaces and generated artifacts
-/work/
-/dist/
-/.venv/
-__pycache__/
-*.pyc

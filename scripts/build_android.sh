@@ -180,12 +180,13 @@ endian = 'little'
 
 [properties]
 needs_exe_wrapper = true
+EOF
 
-[built-in options]
-# Meson cross files do not reliably inherit the exported CFLAGS/CXXFLAGS/LDFLAGS.
-# Apply the selected profile flags here so they reach the Android target compiler.
+# Meson cross files do not reliably inherit exported CFLAGS/CXXFLAGS/LDFLAGS.
+# Apply the selected profile flags directly through built-in options.
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
 cat >> "$CROSS_FILE" <<'EOF'
+[built-in options]
 c_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
 cpp_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
 c_link_args = ['-fuse-ld=lld', '-flto=thin']
