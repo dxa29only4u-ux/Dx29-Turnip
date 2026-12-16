@@ -69,8 +69,8 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v3-Phi-Chain-Experiment.zip"
 fi
-if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-membudget" ]]; then
-  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-FPSDrop-Stack-v4-KGSL-MemBudget-Experiment.zip"
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-zmutable" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-FPSDrop-Stack-v4-KGSL-ZMutable-Experiment.zip"
 fi
 
 mkdir -p "$DIST_DIR"
@@ -223,6 +223,6 @@ EOF
 echo "Package created: $DIST_DIR/$ZIP_NAME"
 
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-membudget" ]]; then
-  export DX29_META_NAME="Dx29 Turnip FPSDrop Stack v4 KGSL + MemAvailable Cache"
-  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based on the user-tested FPSDrop Stack v3 Phi-Chain. Adds KGSL threaded queue submission and a 100 ms cache for available-system-memory queries used by Vulkan heap-budget calculations. The threaded-submit reference was measured on Adreno 722; its benefit on Adreno 618 is unverified. The memory cache only reduces repeated /proc/meminfo query overhead when the application requests heap budgets frequently. Build success does not imply FPS improvement."
+  export DX29_META_NAME="Dx29 Turnip FPSDrop Stack v4 KGSL + Z-Mutable UBWC"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based on the user-tested FPSDrop Stack v3 Phi-Chain. Adds KGSL threaded queue submission and restores the Z-Mutable UBWC image-layout optimization for eligible A6xx mutable-format images. The threaded-submit reference was measured on Adreno 722; its benefit on Adreno 618 is unverified. Z-Mutable can improve bandwidth in eligible paths but has rendering-compatibility risk; device flicker, format behavior, stability and performance must be retested. The MemAvailable cache experiment is excluded from this candidate. Build success does not imply FPS improvement."
 fi

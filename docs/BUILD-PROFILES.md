@@ -123,12 +123,12 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v
 
 
 
-## Cortex-A76 No-Preempt FPS/drop stack v4 — KGSL + MemAvailable
+## Cortex-A76 No-Preempt FPS/drop stack v4 — KGSL + Z-Mutable UBWC
 
-Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-membudget` is based on the user-tested v3 Phi-Chain branch and retains its full patch series and API29 + ThinLTO + `-mtune=cortex-a76` profile. It adds two patches:
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-zmutable` is based on the user-tested v3 Phi-Chain branch and retains its full patch series and API29 + ThinLTO + `-mtune=cortex-a76` profile. It adds two patches:
 
 1. **KGSL threaded submit** (ARMSX2 commit `a2569bef6659cb6fe98f643a28d75970279ab022`): selects `VK_QUEUE_SUBMIT_MODE_THREADED` on KGSL so the runtime queue thread, rather than the application's submission thread, handles the GPU wake-up wait after inter-frame power collapse. The source measurements were on Adreno 722; benefit on Adreno 618 is unverified.
 
-2. **MemAvailable cache** (ARMSX2 commit `8c968a1915896a3aef019b181e025471d945ea8a`): caches the `/proc/meminfo` available-memory query for 100 ms to reduce repeated open/read/close overhead during Vulkan heap-budget queries. This reduces CPU overhead only when the app queries budgets frequently.
+2. **Z-Mutable UBWC** (Armada Turnip patch `0011-tu-z-mutable-ubwc.patch`): allows eligible mutable-format images on A6xx to retain tiled/UBWC layouts. It can reduce memory bandwidth but carries rendering-format compatibility risk; watch for flicker, color swaps, corrupted textures, missing surfaces and crashes.
 
-Z-Mutable UBWC has been removed from this branch after the device test showed flickering. No Z-Mutable patch is present in the active patch manifest. The two retained patches are workload-dependent experiments, not guaranteed FPS improvements. Compare average FPS, 1% low, frame drops/slowmo, input response, rendering correctness, crashes and temperature against v3. V3 remains the fallback.
+The **MemAvailable cache is excluded** from this branch so the user can compare it separately. Z-Mutable is intentionally restored at the user's request for another device test; its prior flicker report means it must not be assumed safe merely because it compiles. Compare average FPS, 1% low, frame drops/slowmo, input response, rendering correctness, crashes and temperature against v3. V3 remains the fallback.

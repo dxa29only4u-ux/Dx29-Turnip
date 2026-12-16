@@ -19,7 +19,7 @@ if [[ ! -f "$PATCH_SERIES" ]]; then
 fi
 
 # v3 verifies Mesa's built-in IR3 phi-chain fix instead of applying a duplicate patch.
-if [[ "${GITHUB_REF:-}" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" || "${GITHUB_REF:-}" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-membudget" ]]; then
+if [[ "${GITHUB_REF:-}" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" || "${GITHUB_REF:-}" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgsl-submit-zmutable" ]]; then
   PHI_SOURCE="$MESA_DIR/src/freedreno/ir3/ir3_array_to_ssa.c"
   if [[ ! -f "$PHI_SOURCE" ]] || ! grep -Fq 'while (reg && reg->instr->opc == OPC_META_PHI && reg->instr->data != reg)' "$PHI_SOURCE"; then
     echo "ERROR: v3 requires the IR3 trivial phi-chain fix already present in the pinned Mesa source." >&2
