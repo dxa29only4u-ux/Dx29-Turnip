@@ -6,7 +6,7 @@ That phi may later be removed, leaving users pointing at a deleted
 definition. Follow the complete trivial-phi chain before returning the
 resolved value.
 
-This is a compiler correctness fix and applies to all GPU generations.
+This is a compiler correctness fix and applies to all GPU generations.\n
 
 ---
 diff --git a/src/freedreno/ir3/ir3_array_to_ssa.c b/src/freedreno/ir3/ir3_array_to_ssa.c
