@@ -90,7 +90,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
         with:
-          name: dx29-turnip-${{ github.ref == 'refs/heads/experiment/a618-fs-prefetch-sampler-sched-api29' && 'a618-fs-particle-stack-api29' || env.DX29_BUILD_PROFILE }}-${{ env.MESA_COMMIT }}
+          name: dx29-turnip-${{ github.ref == 'refs/heads/experiment/a618-fs-sam-hoist-lrz-api29' && 'a618-fs-particle-stack-v2-api29' || (github.ref == 'refs/heads/experiment/a618-fs-prefetch-sampler-sched-api29' && 'a618-fs-particle-stack-api29') || env.DX29_BUILD_PROFILE }}-${{ env.MESA_COMMIT }}
           path: |
             dist/*.zip
             dist/*.sha256
