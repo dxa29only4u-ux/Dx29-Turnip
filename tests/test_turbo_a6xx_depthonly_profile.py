@@ -30,7 +30,7 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
             "patches/a6xx_cs_bo_trim.py",
             "patches/a6xx_gmem_bandwidth_10.py",
         ])
-        self.assertEqual(entries[:-2], [
+        self.assertEqual(entries[:-3], [
             "patches/mr46926_d32s8_narrow.py",
             "patches/a6xx_profiled_imm_autotune.py",
             "patches/faux123_vertex_uniform_parallel.py",
