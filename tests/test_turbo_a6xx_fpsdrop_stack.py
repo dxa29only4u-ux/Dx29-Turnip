@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt"
 V1_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2"
+V3_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain"
 BASE_SERIES = [
     "patches/mr46926_d32s8_narrow.py",
     "patches/a6xx_profiled_imm_autotune.py",
@@ -32,18 +33,16 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         cls.workflow = (ROOT / ".github" / "workflows" / "manual-android.yml").read_text(encoding="utf-8")
         cls.docs = (ROOT / "docs" / "BUILD-PROFILES.md").read_text(encoding="utf-8")
         cls.patch_docs = (ROOT / "patches" / "README.md").read_text(encoding="utf-8")
+        cls.apply_script = (ROOT / "scripts" / "apply_patches.sh").read_text(encoding="utf-8")
 
-    def test_v2_keeps_base_and_v1_and_appends_three_patches(self):
+    def test_v3_keeps_v2_stack_and_does_not_duplicate_mesa_phi_chain_fix(self):
         entries = [line.strip() for line in self.series.splitlines()
                    if line.strip() and not line.lstrip().startswith("#")]
         expected = BASE_SERIES + V1_SERIES + V2_SERIES
-        self.assertEqual(entries[:len(expected)], expected)
-        # A separate v3 branch may append the all-GPU IR3 phi-chain correctness fix.
-        extras = entries[len(expected):]
-        self.assertIn(extras, [
-            [],
-            ["patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch"],
-        ])
+        self.assertEqual(entries, expected)
+        self.assertNotIn("patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch", entries)
+        self.assertIn("lookup_value()", self.patch_docs)
+        self.assertIn("IR3 trivial phi-chain fix is already present", self.apply_script)
 
     def test_v2_uses_same_no_preempt_api29_profile_and_unique_artifact(self):
         self.assertIn(BASE_BRANCH, self.docs)
@@ -52,6 +51,9 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         self.assertIn("FPSDrop-Stack-v2-Experiment.zip", self.package)
         self.assertIn("refs/heads/" + BRANCH, self.workflow)
         self.assertIn("turbo-a6xx-thinlto-cortex-a76-no-preempt-api29", self.workflow)
+        self.assertIn("refs/heads/" + V3_BRANCH, self.package)
+        self.assertIn("FPSDrop-Stack-v3-Phi-Chain-Experiment.zip", self.package)
+        self.assertIn("refs/heads/" + V3_BRANCH, self.workflow)
 
     def test_patch_rationales_and_safety_notes_are_documented(self):
         self.assertIn("TU_DEBUG=strictspec", self.docs)
@@ -59,6 +61,7 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         self.assertIn("Serialized Retained NIR", self.docs)
         self.assertIn("correctness and stability testing is mandatory", self.patch_docs)
         self.assertIn("pipeline-link overhead", self.patch_docs)
+        self.assertIn("already present in the pinned Mesa commit", self.docs)
 
     def test_all_three_upstream_patch_files_are_present_and_nonempty(self):
         for path in V2_SERIES:

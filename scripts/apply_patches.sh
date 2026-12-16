@@ -18,6 +18,16 @@ if [[ ! -f "$PATCH_SERIES" ]]; then
   exit 2
 fi
 
+if [[ "${GITHUB_REF:-}" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" ]]; then
+  PHI_SOURCE="$MESA_DIR/src/freedreno/ir3/ir3_array_to_ssa.c"
+  if [[ ! -f "$PHI_SOURCE" ]] || ! grep -Fq 'while (reg && reg->instr->opc == OPC_META_PHI && reg->instr->data != reg)' "$PHI_SOURCE"; then
+    echo "ERROR: v3 requires the IR3 trivial phi-chain fix already present in the pinned Mesa source." >&2
+    exit 1
+  fi
+  echo "IR3 trivial phi-chain fix is already present in Mesa; no duplicate patch required."
+fi
+
+
 mkdir -p "$(dirname "$APPLIED_LOG")"
 : > "$APPLIED_LOG"
 

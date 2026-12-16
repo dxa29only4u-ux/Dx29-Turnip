@@ -115,3 +115,8 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v
 3. **Serialized Retained NIR** (Droid-Deck Drivers): stores retained post-link NIR as a compact serialized blob and deserializes it when a later pipeline link needs it. This targets host-memory use and pipeline-library retention overhead; it may reduce pipeline creation hitching in workloads using retained LTO info, but it is not a direct shader-throughput optimization.
 
 All three patches are applied together after the v1 stack. CI must verify clean application and compilation against the pinned Mesa commit. No FPS uplift is assumed before device testing. Reject the candidate if it causes rendering errors, crashes, worse input response, 1% low regressions or less stable frame pacing. The v1 build remains a separate fallback.
+
+
+## Cortex-A76 No-Preempt FPS/drop stack v3 — Phi-Chain
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain` keeps the v2 patch stack and the same Android API 29 + ThinLTO + `-mtune=cortex-a76` profile. The requested IR3 trivial phi-chain correctness fix is already present in the pinned Mesa source commit `cad5ef5553b83009f6e5c805011b653bd72a46db`: `lookup_value()` follows `OPC_META_PHI` definitions until it reaches a definition that is kept. The v3 build checks for that exact source logic before applying the patch manifest, and does not apply a duplicate standalone patch. This is a compiler correctness safeguard, not a direct FPS optimization. The v3 artifact is separate from v2; device validation remains pending.

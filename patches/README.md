@@ -53,3 +53,8 @@ Sources:
 - https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/mesa/patches/0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch
 
 These are experimental workload-dependent changes. In particular, speculatable loads trade stricter descriptor bounds validation for earlier scheduling, so correctness and stability testing is mandatory.
+
+
+## Phi-chain correctness fix already present in pinned Mesa
+
+The v3 FPS/drop experiment requested IR3 trivial phi-chain resolution. The pinned Mesa commit `cad5ef5553b83009f6e5c805011b653bd72a46db` already contains the upstream logic in `ir3_array_to_ssa.c`: `lookup_value()` follows a chain of removed `OPC_META_PHI` definitions until it reaches a kept definition. Applying another copy of this patch fails because the fix is already in the source. The v3 branch therefore verifies the source implementation and leaves the duplicate patch out of `series.txt`. This is a correctness fix, not an FPS claim.
