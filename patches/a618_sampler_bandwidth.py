@@ -29,7 +29,7 @@ LOD_OLD = (
     '   float max_lod = CLAMP(pCreateInfo->maxLod, 0.0f, 4095.0f / 256.0f);\n'
 )
 LOD_NEW = (
-    LOD_OLD
+    LOD_OLD +
     '   float lod_bias = pCreateInfo->mipLodBias;\n'
     f'   {MARKER}\n'
     '   if (CHIP == A6XX && fd_dev_gpu_id(&device->physical_device->dev_id) == 618 &&\n'
