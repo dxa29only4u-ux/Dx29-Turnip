@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """Resolve chains of trivial IR3 array-to-SSA phi definitions.
 
-Adapted from Armada/Mesa patch 0015. The pinned Mesa source may already
-contain the upstream fix, so this transform is idempotent: it accepts the
-resolved loop and only rewrites the exact legacy one-step lookup function.
+Adapted from Armada/Mesa patch 0015. This transform is idempotent: it accepts
+an already-resolved upstream implementation and rewrites only the known
+legacy one-step lookup_value() function.
 """
 
 from pathlib import Path
-import re
 
 TARGET = Path("src/freedreno/ir3/ir3_array_to_ssa.c")
 MARKER = "DX29 trivial IR3 phi-chain resolution"
-FUNCTION_RE = re.compile(
-    r"static struct ir3_register \\*\\s*"
-    r"lookup_value\\(struct ir3_register \\*reg\\)\\s*"
-    r"\\{(?P<body>.*?)\\n\\}",
-    re.DOTALL,
-)
-
+SIGNATURE = "lookup_value(struct ir3_register *reg)"
 NEW_FUNCTION = """static struct ir3_register *
 lookup_value(struct ir3_register *reg)
 {
@@ -34,28 +27,30 @@ lookup_value(struct ir3_register *reg)
 
 
 def apply_to_source(source: str) -> str:
-    matches = list(FUNCTION_RE.finditer(source))
-    if len(matches) != 1:
-        raise SystemExit(
-            "IR3 phi-chain: expected one lookup_value() function, "
-            f"found {len(matches)}"
-        )
+    pos = source.find(SIGNATURE)
+    if pos < 0 or source.find(SIGNATURE, pos + len(SIGNATURE)) >= 0:
+        raise SystemExit("IR3 phi-chain: expected exactly one lookup_value() function")
 
-    match = matches[0]
-    body = match.group("body")
-    if MARKER in body or "while (reg && reg->instr->opc == OPC_META_PHI)" in body:
+    start = source.rfind("static struct ir3_register *", 0, pos)
+    opening = source.find("{", pos)
+    closing = source.find("\n}", opening)
+    if start < 0 or opening < 0 or closing < 0:
+        raise SystemExit("IR3 phi-chain: lookup_value() boundaries not found")
+
+    old_function = source[start:closing + 2]
+    if MARKER in old_function or (
+        "while (reg && reg->instr->opc == OPC_META_PHI)" in old_function
+    ):
         return source
 
-    if "if (!reg)" not in body or "return reg->instr->data;" not in body:
+    if "if (!reg)" not in old_function or "return reg->instr->data;" not in old_function:
         raise SystemExit(
             "IR3 phi-chain: lookup_value() is neither the known legacy "
-            "implementation nor the already-resolved upstream implementation"
+            "one-step implementation nor the already-resolved implementation"
         )
 
-    result = source[:match.start()] + NEW_FUNCTION + source[match.end():]
-    if result.count(MARKER) != 1 or result.count(
-        "while (reg && reg->instr->opc == OPC_META_PHI)"
-    ) != 1:
+    result = source[:start] + NEW_FUNCTION + source[closing + 2:]
+    if result.count(MARKER) != 1:
         raise SystemExit("IR3 phi-chain: post-write verification failed")
     return result
 
