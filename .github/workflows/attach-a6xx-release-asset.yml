@@ -39,4 +39,4 @@ jobs:
           test -n "$SOURCE_ZIP"
           RELEASE_ZIP="Dx29-Turnip-Cortex-A76-No-Preempt.zip"
           cp "$SOURCE_ZIP" "$RELEASE_ZIP"
-          gh release upload "$TAG_NAME" "$RELEASE_ZIP"
+          gh release upload "$TAG_NAME" "$RELEASE_ZIP" --clobber
