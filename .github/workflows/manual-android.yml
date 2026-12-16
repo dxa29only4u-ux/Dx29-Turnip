@@ -33,6 +33,7 @@ on:
           - turbo-a6xx-thinlto-api29
           - turbo-a6xx-thinlto-cortex-a76-api29
           - turbo-a6xx-thinlto-cortex-a76-no-preempt-api29
+          - turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29
 
 permissions:
   contents: write
@@ -48,7 +49,7 @@ jobs:
     timeout-minutes: 180
     env:
       MESA_COMMIT: ${{ inputs.mesa_commit || 'cad5ef5553b83009f6e5c805011b653bd72a46db' }}
-      DX29_BUILD_PROFILE: ${{ inputs.build_profile || (github.ref == 'refs/heads/experiment/banners-api34' && 'banners-standard-api34') || (github.ref == 'refs/heads/experiment/perf-thinlto' && 'performance-thinlto') || (github.ref == 'refs/heads/experiment/performance-api29-no-lto' && 'performance-api29-no-lto') || (github.ref == 'refs/heads/experiment/a6xx-d32s8-narrow-api29' && 'a6xx-d32s8-narrow-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-autotune-api29' && 'a6xx-profiled-autotune-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-preempt-api29' && 'a6xx-profiled-preempt-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-imm-preempt-api29' && 'a6xx-profiled-imm-preempt-api29') || (github.ref == 'refs/heads/turbo/faux123-v1.3.1-a6xx-build' && 'turbo-a6xx-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-api29-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop48-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop48-suballoc-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-base' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76' && 'turbo-a6xx-thinlto-cortex-a76-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt' && 'turbo-a6xx-thinlto-cortex-a76-no-preempt-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment' && 'turbo-a6xx-thinlto-api29') || 'baseline-api29' }}
+      DX29_BUILD_PROFILE: ${{ inputs.build_profile || (github.ref == 'refs/heads/experiment/banners-api34' && 'banners-standard-api34') || (github.ref == 'refs/heads/experiment/perf-thinlto' && 'performance-thinlto') || (github.ref == 'refs/heads/experiment/performance-api29-no-lto' && 'performance-api29-no-lto') || (github.ref == 'refs/heads/experiment/a6xx-d32s8-narrow-api29' && 'a6xx-d32s8-narrow-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-autotune-api29' && 'a6xx-profiled-autotune-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-preempt-api29' && 'a6xx-profiled-preempt-api29') || (github.ref == 'refs/heads/experiment/a6xx-profiled-imm-preempt-api29' && 'a6xx-profiled-imm-preempt-api29') || (github.ref == 'refs/heads/turbo/faux123-v1.3.1-a6xx-build' && 'turbo-a6xx-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-api29-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop48-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop48-suballoc-experiment' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-base' && 'turbo-a6xx-thinlto-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76' && 'turbo-a6xx-thinlto-cortex-a76-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt' && 'turbo-a6xx-thinlto-cortex-a76-no-preempt-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-zero-work-draw' && 'turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29') || (github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment' && 'turbo-a6xx-thinlto-api29') || 'baseline-api29' }}
       ANDROID_NDK_VERSION: r29
       ANDROID_MIN_API: "29"
       ANDROID_PLATFORM_SDK_VERSION: "36"
@@ -104,6 +105,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Publish A6xx zero-work draw fast-path prerelease
+        if: github.ref == 'refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-zero-work-draw'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: v0.1.1-a6xx-zerodraw-api29
+        run: |
+          gh release create "$TAG_NAME" \
+            dist/*.zip dist/*.sha256 dist/*.build-info.txt \
+            --target "$GITHUB_SHA" \
+            --title "Dx29 Turnip — A6xx Zero-Work Draw Fast Path" \
+            --prerelease \
+            --notes "Experimental Android ARM64 / KGSL build based on the separate Cortex-A76 Loop40 + Suballoc + No-Preempt candidate. Adds an A6xx-only early return for direct and multi draw commands whose vertex/index count or instance count is zero, plus indirect draw commands whose maximum drawCount is zero. Non-empty draw paths, shader code, GMEM/SYSMEM policy, and generic AArch64 ISA target are unchanged. Intended only to remove CPU and command-stream work for no-op draws; performance benefit depends on whether the application submits such commands. No Adreno 618 runtime performance claim until device testing. Android NDK r29, compiler API 29, Cortex-A76 tuning, ThinLTO."
+ 
       - name: Publish tested A6xx Profiled IMM + Preemption prerelease
         if: github.ref == 'refs/heads/experiment/a6xx-profiled-imm-preempt-api29'
         env:

@@ -21,6 +21,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo/a6xx-thinlto-loop48-suballoc-experiment` | 29 | User-selected ThinLTO + Loop48 baseline plus pipeline/shader command-stream suballocation trimming | Test whether trimming unused pipeline/shader BO tails reduces memory waste without affecting frame pacing or rendering correctness; no FPS gain is assumed. |
 | `turbo/a6xx-thinlto-loop40-suballoc-base` | 29 | ThinLTO Turbo stack + A6xx aggressive NIR unroll budget 40 + pipeline/shader command-stream suballocation trim | Selected working base for subsequent isolated A6xx Turbo experiments. |
 | `turbo-a6xx-thinlto-cortex-a76-api29` | 29 | Loop40 + Suballoc base with `-O3 -fno-plt -flto=thin -mtune=cortex-a76`; linker `-flto=thin` | Isolate Cortex-A76 instruction-scheduling tuning without changing the AArch64 target ISA. |
+| `turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29` | 29 | Same as Cortex-A76 No-Preempt plus an A6xx-only zero-work draw fast path | Avoid CPU/state/packet work for direct or indirect draw commands guaranteed to issue no GPU work. No general FPS uplift is assumed. |
 | `turbo-a6xx-thinlto-cortex-a76-no-preempt-api29` | 29 | Same Cortex-A76 compiler flags and Loop40 + Suballoc stack, but excludes the Dx29 `PREEMPT_OPTIMIZE` default patch | Compare render-pass throughput and frame pacing without Dx29's preemption-latency mitigation. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
@@ -93,3 +94,10 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created fro
 ## Cortex-A76 No-Preempt — device test record
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` passed CI build, AdrenoTools packaging, and static ZIP validation in [run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689). The user then tested the package in-game and reported average 30–32 FPS, 1% low 27 FPS, no noticeable stutter, less frequent FPS drops, and excellent input response. This is currently the strongest reported result for this device/game combination. It remains an experimental candidate pending repeatability checks; it does not replace the selected Loop40 + Suballoc baseline or public releases.
+
+
+## A6xx zero-work draw fast-path experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-zero-work-draw` starts from the separate Cortex-A76 Loop40 + Suballoc + No-Preempt candidate. It adds an A6xx-only early return in the direct, multi-draw, and indirect draw entry points when the command is guaranteed to produce no primitives: zero vertex/index count, zero instance count, or zero maximum indirect draw count. The guard is evaluated before VS parameter allocation, render-pass autotune accounting, state emission, and PM4 packet generation.
+
+This does not alter non-empty draw commands, shader code, or GMEM/SYSMEM selection. It should only help applications that submit no-op draw commands; it is not a guaranteed FPS optimization. The patcher uses exact function-signature anchors and refuses to apply if the pinned Mesa source layout differs. Physical Adreno 618 testing must compare average FPS, 1% low, command-heavy scenes, rendering correctness, crash/hang behavior, and input response against the identical No-Preempt ZIP without this patch.

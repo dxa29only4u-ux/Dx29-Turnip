@@ -11,7 +11,7 @@ ANDROID_PLATFORM_SDK_VERSION="${ANDROID_PLATFORM_SDK_VERSION:-36}"
 DX29_BUILD_PROFILE="${DX29_BUILD_PROFILE:-baseline-api29}"
 
 case "$DX29_BUILD_PROFILE" in
-  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29) PROFILE_COMPILE_API=29 ;;
+  baseline-api29|performance-api29-no-lto|a6xx-d32s8-narrow-api29|a6xx-profiled-autotune-api29|a6xx-profiled-preempt-api29|a6xx-profiled-imm-preempt-api29|turbo-a6xx-api29|turbo-a6xx-thinlto-api29|turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29) PROFILE_COMPILE_API=29 ;;
   banners-standard-api34|performance-thinlto) PROFILE_COMPILE_API=34 ;;
   *)
     echo "ERROR: unsupported DX29_BUILD_PROFILE: $DX29_BUILD_PROFILE" >&2
@@ -46,7 +46,9 @@ SHORT_COMMIT="$(git -C "$MESA_DIR" rev-parse --short=12 HEAD)"
 ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROFILE.zip"
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-API29-Experiment.zip"
-elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Cortex-A76-No-Preempt-Zero-Work-Draw-Experiment.zip"
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Cortex-A76-No-Preempt-Experiment.zip"
 elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Cortex-A76-Experiment.zip"
@@ -70,7 +72,10 @@ export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION ($DX29_BUILD_PROFILE)"
 if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO (API29 experiment)"
   export DX29_META_DESCRIPTION="Experimental build based on the tested Dx29-Turnip-Turbo-v0.1.1 source patch stack with ThinLTO (-O3, -fno-plt, -flto=thin), plus an A6xx-only increase of NIR aggressive loop-unroll budget from 40 to 48. Regular unroll budget and other GPU generations remain unchanged. The public Turbo v0.1.1 package remains unchanged. Runtime validation pending."
-elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]]; then
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO + A6xx Loop40 + Suballoc Trim + Cortex-A76 (No Preempt, Zero-Work Draw)"
+  export DX29_META_DESCRIPTION="Experimental A6xx-only command-submission candidate based on the separate Cortex-A76 No-Preempt build. Adds an early return for direct/multi draw commands with zero vertex/index count or zero instances, and indirect commands with max drawCount equal to zero. Non-empty draw paths, shader code, render-mode policy, and generic AArch64 ISA target are unchanged. Intended only to avoid CPU/command-stream work for no-op draws; no FPS gain is claimed without a workload that submits them. Runtime validation pending."
+elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO + A6xx Loop40 + Suballoc Trim + Cortex-A76 (No Preempt)"
   export DX29_META_DESCRIPTION="Experimental A/B candidate based on the Cortex-A76 Loop40 + Suballoc build. Keeps ThinLTO API29, -mtune=cortex-a76, MR 46926 D32S8 narrowing, PROFILED_IMM autotuning, the vertex-uniform NIR change, A6xx Loop40 and pipeline/shader suballocation trim. It omits Dx29's default PREEMPT_OPTIMIZE patch so render-pass throughput can be compared without that latency mitigation; explicit application/loader autotune flags may still override Mesa behavior. Generic AArch64 ISA target retained. Runtime validation pending."
 elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" ]]; then
@@ -173,8 +178,8 @@ Android NDK release: $ANDROID_NDK_VERSION
 Android NDK revision: $(awk -F': ' '/^NDK revision:/ {print $2}' "$ROOT_DIR/work/ndk-info.txt" 2>/dev/null || echo unknown)
 Android compiler API: $ANDROID_COMPILE_API
 Android minimum API metadata: $ANDROID_MIN_API
-Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]] && [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]] && echo "-O3 -fno-plt -flto=thin -mtune=cortex-a76" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
-Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" ]] && echo "-flto=thin" || echo "none")
+Compiler optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]] && [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]] && echo "-O3 -fno-plt -flto=thin -mtune=cortex-a76" || [[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" ]] && echo "-O3 -fno-plt -flto=thin" || [[ "$DX29_BUILD_PROFILE" == "performance-api29-no-lto" || "$DX29_BUILD_PROFILE" == "a6xx-d32s8-narrow-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-autotune-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-preempt-api29" || "$DX29_BUILD_PROFILE" == "a6xx-profiled-imm-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-api29" ]] && echo "-O3 -fno-plt" || echo "none")
+Linker optimization additions: $([[ "$DX29_BUILD_PROFILE" == "performance-thinlto" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29" ]] && echo "-flto=thin" || echo "none")
 Platform SDK: $ANDROID_PLATFORM_SDK_VERSION
 Clang: $(clang --version | head -n 1)
 Meson: $(meson --version)
