@@ -52,7 +52,7 @@ def apply_to_source(source: str) -> str:
     marker_count = source.count(MARKER)
     type_count = source.count("struct tu_serialized_nir")
     if marker_count or type_count:
-        if (marker_count == 1 and type_count == 1 and
+        if (marker_count == 1 and type_count == 3 and
                 "struct tu_serialized_nir nir[" in source and
                 "struct tu_serialized_nir nir;" in source):
             return source
