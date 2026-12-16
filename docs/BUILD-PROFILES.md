@@ -104,3 +104,14 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack` 
 3. `dx29_kgsl_pwr_max.py` requests `KGSL_CONSTRAINT_PWR_MAX` for each Turnip queue context. This aims to prevent GPU DVFS downshifts while the queue is active, which may reduce frequency-related drops if the kernel accepts the constraint. It can raise power draw, battery use and temperature, and is kernel-dependent.
 
 The PWR_MAX approach is adapted from the GR2port Turnip KGSL power-constraint patch. The two A6xx transforms are source-checked; the command-stream trim has an upstream reference in Droid-Deck Drivers PR #29. CI proves the pinned Mesa source accepts the transforms and builds; it does not prove a higher FPS or better 1% low on Adreno 618. Compare average FPS, 1% low, drops/slowmo, stutter, artifacts, crashes, input response and device temperature against the unmodified No-Preempt package. Keep the experiment separate until device testing confirms the result.
+
+
+## Cortex-A76 No-Preempt FPS/drop stack v2
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2` layers three additional Mesa patches on top of the successfully built FPSDrop Stack v1. It preserves the same API29 + ThinLTO + `-mtune=cortex-a76` profile and all v1 patches.
+
+1. **IR3 assume speculatable loads** (Armada patch 0019; derived from the Mesa MR 42159 performance regression): allows descriptor loads to be moved into the shader preamble even when runtime indices cannot be proven safe. Armada documents up to 10% performance loss in some DX12 workloads when this optimization is not used. This assumes descriptor indices are valid; an out-of-bounds descriptor may fault earlier in the preamble. `TU_DEBUG=strictspec` restores strict upstream checks. This is the highest-risk item in this batch.
+2. **Skip flush/invalidate for HOST_COHERENT memory** (Armada patch 0025): avoids walking cache lines for memory that is already host coherent. It can reduce CPU-side stalls only in workloads that call flush/invalidate on coherent allocations; it is not a general GPU throughput change.
+3. **IR3 resolve trivial phi chains** (Armada patch 0015): follows chains of trivial SSA phi nodes to their final definition during array-to-SSA lowering. This is a shader-compiler cleanup intended to avoid leaving redundant phi indirections; any runtime gain depends on shaders that exercise this pass.
+
+All three patches are applied together after the v1 stack. CI must verify clean application and compilation against the pinned Mesa commit. No FPS uplift is assumed before device testing. Reject the candidate if it causes rendering errors, crashes, worse input response, 1% low regressions or less stable frame pacing. The v1 build remains a separate fallback.

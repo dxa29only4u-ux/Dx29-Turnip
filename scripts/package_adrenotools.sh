@@ -63,6 +63,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v2-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -114,6 +117,10 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack"
   export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based directly on Cortex-A76 No-Preempt: API29, ThinLTO, Cortex-A76 tuning, D32S8 narrowing, PROFILED_IMM, vertex-uniform handling and Loop40. Adds A6xx depth-only output stripping, safe oversized command-stream BO trimming, and a KGSL PWR_MAX queue constraint to request the highest GPU power level while the queue runs. The kernel may reject or ignore PWR_MAX; when active it can increase power, battery use and temperature. The two A6xx transforms target only matching paths and are not guaranteed FPS gains. Runtime FPS/frame-pacing validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack v2"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate layered on the successful Cortex-A76 No-Preempt FPS Drop Stack build. Adds three Turnip/Mesa patches: IR3 speculatable descriptor loads (may improve preamble scheduling on runtime-indexed descriptor workloads, but assumes descriptor indices are valid; TU_DEBUG=strictspec restores strict checks), skip cache maintenance for HOST_COHERENT memory (reduces CPU-side cache-walk overhead only where apps unnecessarily flush/invalidate coherent allocations), and resolve trivial IR3 SSA phi chains (compiler cleanup). These are workload-dependent optimizations, not guaranteed FPS gains. Rendering correctness, stability and frame pacing validation pending."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"

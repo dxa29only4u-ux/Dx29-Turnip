@@ -38,3 +38,18 @@ This branch exists to compare Loop40 against the prior Loop48 + Suballoc build w
 ## Cortex-A76 No-Preempt FPS/drop stack
 
 The branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack` applies three transforms after the existing No-Preempt series. The depth-only output strip is A6xx-only and skips fragment, transform-feedback and pipeline-library cases. The CS BO trim (adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29)) releases an oversized retained command-stream BO only when its recent use can be measured safely. The KGSL PWR_MAX queue constraint is adapted from [GR2port's Turnip KGSL power-constraint patch](https://github.com/junminlee2004/GR2port/blob/main/android/turnip/kgsl-power-constraint.patch); it requests the top GPU power level while a queue works and falls back to normal behaviour if the kernel refuses it. PWR_MAX may increase heat and power use. These changes are experimental; build success is not a device-performance result.
+
+
+## Cortex-A76 No-Preempt FPS/drop stack v2
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2` adds three source patches after the v1 FPSDrop Stack:
+- `ir3_assume_speculatable_loads.patch`: adapted from Armada's `0019-tu-ir3-assume-speculatable-loads.patch`; relaxes descriptor-load speculation to recover early preamble scheduling. It assumes valid descriptor indices; set `TU_DEBUG=strictspec` to restore strict checks if a title crashes or renders incorrectly.
+- `tu_skip_host_coherent_cache_sync.patch`: adapted from Armada's `0025-tu-skip-flush-invalidate-of-host-coherent-memory.patch`; skips cache maintenance for HOST_COHERENT allocations that do not need it. Benefit is limited to apps that call flush/invalidate on those allocations.
+- `ir3_array_to_ssa_phi_chain.patch`: adapted from Armada's `0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch`; resolves trivial phi chains during IR3 array-to-SSA lowering.
+
+Sources:
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/armada-turnip/patches/0019-tu-ir3-assume-speculatable-loads.patch
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/armada-turnip/patches/0025-tu-skip-flush-invalidate-of-host-coherent-memory.patch
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/mesa/patches/0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch
+
+These are experimental workload-dependent changes. In particular, speculatable loads trade stricter descriptor bounds validation for earlier scheduling, so correctness and stability testing is mandatory.

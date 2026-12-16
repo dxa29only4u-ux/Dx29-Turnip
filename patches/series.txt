@@ -7,3 +7,6 @@ patches/a6xx_pipeline_suballoc_trim.py
 patches/a6xx_depthonly_strip.py
 patches/a6xx_cs_bo_trim.py
 patches/dx29_kgsl_pwr_max.py
+patches/ir3_assume_speculatable_loads.patch
+patches/tu_skip_host_coherent_cache_sync.patch
+patches/ir3_array_to_ssa_phi_chain.patch
