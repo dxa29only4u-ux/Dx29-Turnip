@@ -36,7 +36,13 @@ def apply_to_source(source: str) -> str:
             return source
         raise SystemExit("A618 SY/SS cap patch: partial or duplicate application")
     if source.count(OLD) != 1:
-        raise SystemExit("A618 SY/SS cap patch: expected exactly one upstream 8-entry cap")
+        lines = source.splitlines()
+        hits = [i for i, line in enumerate(lines)
+                if "first_outstanding_sy_index" in line or "first_outstanding_ss_index" in line]
+        context = []
+        for i in hits:
+            context.extend(f"{n + 1}: {lines[n]}" for n in range(max(0, i - 1), min(len(lines), i + 2)))
+        raise SystemExit("A618 SY/SS cap patch: expected exactly one upstream 8-entry cap; scheduler context:\\n" + "\\n".join(context))
     result = source.replace(OLD, NEW, 1)
     if result.count(MARKER) != 1 or result.count(NEW) != 1:
         raise SystemExit("A618 SY/SS cap patch: post-write verification failed")
