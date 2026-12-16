@@ -30,7 +30,8 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
     def test_meson_cortex_a76_flags_and_compile_audit_apply_to_this_profile(self):
         profile_gate = (
             'if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" '
-            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" ]]; then'
+            '|| "$DX29_BUILD_PROFILE" == "' + PROFILE + '" '
+            '|| "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" ]]; then'
         )
         self.assertEqual(self.build.count(profile_gate), 4)
         self.assertIn("c_args = [", self.build)
