@@ -11,3 +11,5 @@ patches/a618_lrz_reuse_dont_care.py
 patches/a618_fs_sampler_cluster_pressure.py
 patches/a618_fs_cluster_window.py
 patches/a618_fs_cluster_live_guard.py
+patches/a618_fs_cluster_window2.py
+patches/a618_fs_cluster_live_guard_strict.py
