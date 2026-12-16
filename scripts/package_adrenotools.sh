@@ -69,6 +69,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v3-Phi-Chain-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-zmutable-memavailable" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-FPSDrop-Stack-v4-ZMutable-MemAvailable-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -128,6 +131,10 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack v3 Phi-Chain"
   export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based on FPS Drop Stack v2. Retains IR3 speculatable descriptor loads, HOST_COHERENT cache-sync skip, serialized retained NIR, depth-only output stripping, safe command-stream BO trimming and KGSL PWR_MAX. The IR3 trivial phi-chain correctness fix is already present in the pinned Mesa source commit and is verified before patch application; no duplicate patch is applied. This compiler fix is not an FPS optimization. Device rendering, stability and frame-pacing validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-zmutable-memavailable" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 FPSDrop Stack v4 — Z-Mutable + MemAvailable"
+  export DX29_META_DESCRIPTION="Experimental candidate based on the v3 Phi-Chain stack. Keeps API29, ThinLTO and -mtune=cortex-a76 no-preempt profile. Adds Z-Mutable UBWC and a 100 ms MemAvailable cache. KGSL Threaded Submit is deliberately excluded. Z-Mutable may affect image-layout compatibility; check flicker, color swaps, texture corruption, missing surfaces and crashes. MemAvailable cache makes the reported heap-budget value briefly stale; benefit depends on application query frequency. Runtime validation pending."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"

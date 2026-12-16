@@ -11,3 +11,6 @@ patches/ir3_assume_speculatable_loads.patch
 patches/tu_skip_host_coherent_cache_sync.patch
 patches/tu_serialized_retained_nir.py
 patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch
+patches/tu_kgsl_memavailable_cache.patch
+patches/tu_z_mutable_ubwc.patch
+

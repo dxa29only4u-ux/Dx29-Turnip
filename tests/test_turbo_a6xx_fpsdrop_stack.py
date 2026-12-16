@@ -6,6 +6,9 @@ BASE_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt"
 V1_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2"
 V3_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain"
+V4_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-zmutable-memavailable"
+MEM_PATCH = "patches/tu_kgsl_memavailable_cache.patch"
+Z_PATCH = "patches/tu_z_mutable_ubwc.patch"
 BASE_SERIES = [
     "patches/mr46926_d32s8_narrow.py",
     "patches/a6xx_profiled_imm_autotune.py",
@@ -39,7 +42,8 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         entries = [line.strip() for line in self.series.splitlines()
                    if line.strip() and not line.lstrip().startswith("#")]
         expected = BASE_SERIES + V1_SERIES + V2_SERIES
-        self.assertEqual(entries, expected)
+        self.assertEqual(entries[:len(expected)], expected)
+        self.assertEqual(entries[len(expected):], [MEM_PATCH, Z_PATCH])
         self.assertNotIn("patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch", entries)
         self.assertIn("lookup_value()", self.patch_docs)
         self.assertIn("IR3 trivial phi-chain fix is already present", self.apply_script)
@@ -54,6 +58,22 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         self.assertIn("refs/heads/" + V3_BRANCH, self.package)
         self.assertIn("FPSDrop-Stack-v3-Phi-Chain-Experiment.zip", self.package)
         self.assertIn("refs/heads/" + V3_BRANCH, self.workflow)
+
+    def test_v4_keeps_z_mutable_and_memavailable_but_excludes_threaded_submit(self):
+        entries = [line.strip() for line in self.series.splitlines()
+                   if line.strip() and not line.lstrip().startswith("#")]
+        expected = BASE_SERIES + V1_SERIES + V2_SERIES + [MEM_PATCH, Z_PATCH]
+        self.assertEqual(entries, expected)
+        self.assertNotIn("patches/tu_kgsl_threaded_submit.patch", entries)
+        self.assertIn("refs/heads/" + V4_BRANCH, self.package)
+        self.assertIn("FPSDrop-Stack-v4-ZMutable-MemAvailable-Experiment.zip", self.package)
+        self.assertIn("refs/heads/" + V4_BRANCH, self.workflow)
+        self.assertIn("IR3 trivial phi-chain fix is already present", self.apply_script)
+        mem = (ROOT / MEM_PATCH).read_text(encoding="utf-8")
+        zmutable = (ROOT / Z_PATCH).read_text(encoding="utf-8")
+        self.assertIn("mem_available_at", mem)
+        self.assertIn("100000000ull", mem)
+        self.assertIn("TU_Z_MUTABLE", zmutable)
 
     def test_patch_rationales_and_safety_notes_are_documented(self):
         self.assertIn("TU_DEBUG=strictspec", self.docs)
