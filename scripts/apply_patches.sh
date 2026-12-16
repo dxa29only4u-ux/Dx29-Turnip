@@ -34,15 +34,6 @@ while IFS= read -r PATCH_PATH || [[ -n "$PATCH_PATH" ]]; do
     *.patch)
       if ! git -C "$MESA_DIR" apply --check "$PATCH_FILE"; then
         echo "ERROR: patch does not apply cleanly: $PATCH_PATH" >&2
-        echo "----- TARGET tu_cs.cc (exact pinned Mesa checkout) -----" >&2
-        sed -n '1,680p' "$MESA_DIR/src/freedreno/vulkan/tu_cs.cc" >&2
-        echo "----- TARGET tu_device.cc init anchors -----" >&2
-        grep -n -B25 -A35 'vis_stream_suballocator' "$MESA_DIR/src/freedreno/vulkan/tu_device.cc" >&2 || true
-        grep -n -B25 -A35 '"vis_stream_suballoc"' "$MESA_DIR/src/freedreno/vulkan/tu_device.cc" >&2 || true
-        grep -n -B20 -A40 'tu_CreateDevice' "$MESA_DIR/src/freedreno/vulkan/tu_device.cc" >&2 | head -n 100
-        echo "----- TARGET tu_device.cc init/fini context -----" >&2
-        grep -n -B18 -A25 'tu_cs_finish(&device->sub_cs)' "$MESA_DIR/src/freedreno/vulkan/tu_device.cc" >&2 || true
-        echo "----- END TARGET CONTEXT -----" >&2
         echo "Already-applied patches are treated as errors; do not ignore this failure." >&2
         exit 1
       fi
