@@ -46,7 +46,8 @@ def apply_to_source(source: str) -> str:
     if "if (!reg)" not in old_function or "return reg->instr->data;" not in old_function:
         raise SystemExit(
             "IR3 phi-chain: lookup_value() is neither the known legacy "
-            "one-step implementation nor the already-resolved implementation"
+            "one-step implementation nor the already-resolved implementation. "
+            "Current function:\\n" + old_function
         )
 
     result = source[:start] + NEW_FUNCTION + source[closing + 2:]
