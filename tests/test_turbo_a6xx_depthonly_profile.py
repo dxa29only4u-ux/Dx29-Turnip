@@ -21,8 +21,11 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
             for line in self.series.splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
-        self.assertEqual(entries[-1], "patches/a6xx_depthonly_strip.py")
-        self.assertEqual(entries[:-1], [
+        self.assertEqual(entries[-2:], [
+            "patches/a6xx_depthonly_strip.py",
+            "patches/a6xx_cs_bo_trim.py",
+        ])
+        self.assertEqual(entries[:-2], [
             "patches/mr46926_d32s8_narrow.py",
             "patches/a6xx_profiled_imm_autotune.py",
             "patches/faux123_vertex_uniform_parallel.py",
@@ -31,7 +34,7 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
         ])
 
     def test_profile_uses_api29_and_retains_cortex_a76_thinlto(self):
-        self.assertIn(f"{PROFILE}|{DEPTHONLY_PROFILE}) PROFILE_COMPILE_API=29", self.build)
+        self.assertIn(f"{PROFILE}|{DEPTHONLY_PROFILE}|{CS_BO_PROFILE}) PROFILE_COMPILE_API=29", self.build)
         self.assertGreaterEqual(self.build.count(DEPTHONLY_PROFILE), 6)
         self.assertIn("-mtune=cortex-a76", self.build)
         self.assertIn("-flto=thin", self.build)
@@ -42,11 +45,15 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
         self.assertIn("No-Preempt-DepthOnly-Strip-Experiment.zip", self.package)
         self.assertIn("A6xx Depth-Only Strip", self.package)
         self.assertIn("runtime validation pending", self.package)
+        self.assertIn(CS_BO_PROFILE, self.package)
+        self.assertIn("DepthOnly-Strip-CS-BO-Trim-Experiment.zip", self.package)
 
     def test_workflow_maps_the_branch_to_the_new_profile(self):
         self.assertIn(f"- {DEPTHONLY_PROFILE}", self.workflow)
         self.assertIn(f"refs/heads/{BRANCH}", self.workflow)
         self.assertIn(DEPTHONLY_PROFILE, self.workflow)
+        self.assertIn(f"- {CS_BO_PROFILE}", self.workflow)
+        self.assertIn(f"refs/heads/{CS_BO_BRANCH}", self.workflow)
 
 
 if __name__ == "__main__":
