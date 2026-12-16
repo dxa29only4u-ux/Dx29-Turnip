@@ -38,8 +38,15 @@ def apply_to_source(source: str) -> str:
         raise SystemExit("IR3 phi-chain: lookup_value() boundaries not found")
 
     old_function = source[start:closing + 2]
-    if MARKER in old_function or (
-        "while (reg && reg->instr->opc == OPC_META_PHI)" in old_function
+    if MARKER in old_function:
+        return source
+
+    # The pinned Mesa commit already has the upstream resolution loop, with
+    # an explicit self-reference guard for cyclic phi definitions.
+    if (
+        "while (reg && reg->instr->opc == OPC_META_PHI" in old_function
+        and "reg->instr->data != reg" in old_function
+        and "reg = reg->instr->data;" in old_function
     ):
         return source
 
