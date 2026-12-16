@@ -23,6 +23,7 @@ All profiles use the same pinned Mesa source commit, Android Bionic / AArch64 / 
 | `turbo-a6xx-thinlto-cortex-a76-api29` | 29 | Loop40 + Suballoc base with `-O3 -fno-plt -flto=thin -mtune=cortex-a76`; linker `-flto=thin` | Isolate Cortex-A76 instruction-scheduling tuning without changing the AArch64 target ISA. |
 | `turbo-a6xx-thinlto-cortex-a76-no-preempt-api29` | 29 | Same Cortex-A76 compiler flags and Loop40 + Suballoc stack, but excludes the Dx29 `PREEMPT_OPTIMIZE` default patch | Compare render-pass throughput and frame pacing without Dx29's preemption-latency mitigation. |
 | `turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29` | 29 | Same No-Preempt profile plus A6xx-only depth-only pre-raster output stripping | Test removing unconsumed varying stores and their dead shader calculations without changing normal fragment-shader pipelines. |
+| `turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29` | 29 | Same No-Preempt + DepthOnly Strip profile plus command-stream BO retention trimming | Test releasing retained read-only command-stream BOs that are much larger than the last safely measured usage, to reduce memory held by recycled command buffers. |
 
 The Android package metadata minimum API remains 29 for every profile. The compiler target API and package minimum API are different settings; raising the compiler target does not change the package's declared minimum API.
 
@@ -103,3 +104,7 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip
 The transform retains position, point size, clip/cull distances, layer, viewport, primitive shading rate, clip vertex and view index. It skips pipeline-library compilations and shaders with transform-feedback outputs. It does not alter fragment-shader pipelines, the GMEM/SYSMEM estimator, preemption, cache flushes, synchronization, or the compiler/linker recipe.
 
 The expected benefit is less shader work on depth-only pipelines such as shadow/depth passes. This is a source-level optimization hypothesis; no FPS, frame-time, or input benefit is assumed before device testing. Compare average FPS, 1% low, stutter, drops/slowmo, image correctness, crashes and input response against the parent No-Preempt build. Reject it on any regression.
+
+## Command-stream BO retention trim experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim` starts from the Cortex-A76 No-Preempt + DepthOnly Strip candidate. It adapts Droid-Deck's command-stream BO reset change: the patch records the initial BO size and measures used dwords only when the stream has read-only BOs, no read-write BOs, and the start pointer matches the last BO. At reset, it releases the retained final BO only when its capacity is more than four times the safely measured usage, then sizes the next BO from roughly twice that usage. Otherwise it preserves the existing BO reuse path. This targets excessive retained command-stream memory in apps that recycle command buffers; it does not promise higher FPS and needs device testing for frame pacing, memory behavior, rendering correctness and stability.
