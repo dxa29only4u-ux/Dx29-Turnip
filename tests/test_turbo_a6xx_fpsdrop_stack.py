@@ -39,7 +39,7 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         entries = [line.strip() for line in self.series.splitlines()
                    if line.strip() and not line.lstrip().startswith("#")]
         expected = BASE_SERIES + V1_SERIES + V2_SERIES
-        self.assertEqual(entries, expected)
+        self.assertEqual(entries[:len(expected)], expected)
         self.assertNotIn("patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch", entries)
         self.assertIn("lookup_value()", self.patch_docs)
         self.assertIn("IR3 trivial phi-chain fix is already present", self.apply_script)
@@ -80,3 +80,40 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+V4_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgl-submit-membudget-zmutable"
+V4_SERIES = [
+    "patches/tu_kgsl_threaded_submit.patch",
+    "patches/tu_kgsl_memavailable_cache.patch",
+    "patches/tu_z_mutable_ubwc.patch",
+]
+
+class CortexA76NoPreemptFPSDropStackV4Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.series = (ROOT / "patches" / "series.txt").read_text(encoding="utf-8")
+        cls.package = (ROOT / "scripts" / "package_adrenotools.sh").read_text(encoding="utf-8")
+        cls.workflow = (ROOT / ".github" / "workflows" / "manual-android.yml").read_text(encoding="utf-8")
+        cls.apply_script = (ROOT / "scripts" / "apply_patches.sh").read_text(encoding="utf-8")
+
+    def test_v4_adds_three_experiments_on_top_of_v3(self):
+        entries = [line.strip() for line in self.series.splitlines()
+                   if line.strip() and not line.lstrip().startswith("#")]
+        self.assertEqual(entries[-len(V4_SERIES):], V4_SERIES)
+        self.assertIn("refs/heads/" + V4_BRANCH, self.package)
+        self.assertIn("FPSDrop-Stack-v4-KGSL-ZMutable-Experiment.zip", self.package)
+        self.assertIn("refs/heads/" + V4_BRANCH, self.workflow)
+        self.assertIn("IR3 trivial phi-chain fix is already present", self.apply_script)
+
+    def test_v4_patch_files_are_present_and_have_expected_logic(self):
+        for path in V4_SERIES:
+            p = ROOT / path
+            self.assertTrue(p.is_file(), path)
+            self.assertGreater(p.stat().st_size, 300, path)
+        threaded = (ROOT / V4_SERIES[0]).read_text(encoding="utf-8")
+        budget = (ROOT / V4_SERIES[1]).read_text(encoding="utf-8")
+        zmutable = (ROOT / V4_SERIES[2]).read_text(encoding="utf-8")
+        self.assertIn("VK_QUEUE_SUBMIT_MODE_THREADED", threaded)
+        self.assertIn("100000000ull", budget)
+        self.assertIn("TU_Z_MUTABLE", zmutable)
