@@ -11,6 +11,6 @@ patches/ir3_assume_speculatable_loads.patch
 patches/tu_skip_host_coherent_cache_sync.patch
 patches/tu_serialized_retained_nir.py
 patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch
-patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch
+patches/ir3_array_to_ssa_phi_chain.py
 patches/tu_z_mutable_ubwc.patch
 patches/tu_z_mutable_ubwc_copy_format.patch

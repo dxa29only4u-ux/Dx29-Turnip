@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3"
 V3_ADDITIONS = [
-    "patches/ir3_array_to_ssa_resolve_trivial_phi_chains.patch",
+    "patches/ir3_array_to_ssa_phi_chain.py",
     "patches/tu_z_mutable_ubwc.patch",
     "patches/tu_z_mutable_ubwc_copy_format.patch",
 ]
@@ -30,6 +30,8 @@ class CortexA76NoPreemptFPSDropStackV3Tests(unittest.TestCase):
         ubwc = (ROOT / V3_ADDITIONS[1]).read_text(encoding="utf-8")
         copy = (ROOT / V3_ADDITIONS[2]).read_text(encoding="utf-8")
         self.assertIn("while (reg && reg->instr->opc == OPC_META_PHI)", phi)
+        self.assertIn("apply_to_source", phi)
+        self.assertIn("already-resolved upstream implementation", phi)
         self.assertIn("TU_Z_MUTABLE", ubwc)
         self.assertIn("format_list_swap_differs", ubwc)
         self.assertIn("z_copy_state", copy)
