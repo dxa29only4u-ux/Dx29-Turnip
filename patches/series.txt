@@ -5,3 +5,4 @@ patches/faux123_vertex_uniform_parallel.py
 patches/faux123_a6xx_small_loop_layout.py
 patches/a6xx_pipeline_suballoc_trim.py
 patches/a6xx_depthonly_strip.py
+patches/a6xx_cs_bo_trim.py
