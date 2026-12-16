@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29"
 DEPTHONLY_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29"
+CS_BO_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29"
+CS_BO_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip"
 
 
