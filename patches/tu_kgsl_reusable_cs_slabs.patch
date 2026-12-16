@@ -504,7 +504,7 @@ index 00000000000..f658c34b533
 +   std::set<uint32_t> released;
 +   for (unsigned i = 0; i < count; ++i) {
 +      /* Odd sizes exercise requested bytes versus page reservation. */
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), page - 4, false, "reuse cs", &allocations[i]) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), page - 4, false, false, "reuse cs", &allocations[i]) == VK_SUCCESS);
 +      check_allocation(allocations[i], page - 4, false);
 +      for (unsigned j = 0; j < i; ++j)
 +         CHECK(nonoverlap(allocations[i], allocations[j]));
@@ -518,7 +518,7 @@ index 00000000000..f658c34b533
 +      CHECK(!allocations[i].bo);
 +   }
 +   for (unsigned i = 0; i < count; i += 2) {
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), page - 4, false, "reuse cs", &allocations[i]) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), page - 4, false, false, "reuse cs", &allocations[i]) == VK_SUCCESS);
 +      CHECK(allocations[i].bo == parent);
 +      CHECK(released.erase(allocations[i].offset) == 1);
 +      fill(allocations[i], i + 1);
@@ -538,7 +538,7 @@ index 00000000000..f658c34b533
 +   std::vector<struct tu_cs_allocation> allocations(180);
 +   for (unsigned i = 0; i < allocations.size(); ++i) {
 +      const uint32_t size = ((i * 17) % 23 + 1) * page - 4;
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), size, i & 1, "mixed cs", &allocations[i]) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), size, i & 1, false, "mixed cs", &allocations[i]) == VK_SUCCESS);
 +      check_allocation(allocations[i], size, i & 1);
 +      for (unsigned j = 0; j < i; ++j) {
 +         CHECK(nonoverlap(allocations[i], allocations[j]));
@@ -607,7 +607,7 @@ index 00000000000..f658c34b533
 +{
 +   fixture f(pooled);
 +   struct tu_cs_allocation neighbor;
-+   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, "neighbor cs", &neighbor) == VK_SUCCESS);
++   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, false, "neighbor cs", &neighbor) == VK_SUCCESS);
 +   fill(neighbor, 0xdeadbeef);
 +   struct tu_cs cs;
 +   tu_cs_init(&cs, f.dev.get(), TU_CS_MODE_GROW, 16, "switch cs");
@@ -720,7 +720,7 @@ index 00000000000..f658c34b533
 +{
 +   fixture f;
 +   struct tu_cs_allocation neighbor;
-+   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, "alignment neighbor", &neighbor) == VK_SUCCESS);
++   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, false, "alignment neighbor", &neighbor) == VK_SUCCESS);
 +   fill(neighbor, 0xfeedface);
 +   struct tu_cs cs, sub;
 +   tu_cs_init(&cs, f.dev.get(), TU_CS_MODE_SUB_STREAM, 16, "aligned sub cs");
@@ -844,9 +844,9 @@ index 00000000000..f658c34b533
 +   for (bool pooled : {true, false}) {
 +      fixture f(pooled);
 +      struct tu_cs_allocation a, b, large;
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), 64, false, "small dedicated cs", &a) == VK_SUCCESS);
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), 64, false, "small dedicated cs", &b) == VK_SUCCESS);
-+      CHECK(tu_cs_pool_alloc(f.dev.get(), slab_size + page, true, "large dedicated cs", &large) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), 64, false, false, "small dedicated cs", &a) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), 64, false, false, "small dedicated cs", &b) == VK_SUCCESS);
++      CHECK(tu_cs_pool_alloc(f.dev.get(), slab_size + page, true, false, "large dedicated cs", &large) == VK_SUCCESS);
 +      check_allocation(a, 64, false, pooled);
 +      check_allocation(b, 64, false, pooled);
 +      check_allocation(large, slab_size + page, true, pooled);
@@ -876,9 +876,9 @@ index 00000000000..f658c34b533
 +            else
 +               cs_test::fail_next_allocation();
 +            const auto error = map_failure ? VK_ERROR_MEMORY_MAP_FAILED : VK_ERROR_OUT_OF_DEVICE_MEMORY;
-+            CHECK(tu_cs_pool_alloc(f.dev.get(), size, false, "failed cs", &allocation) == error);
++            CHECK(tu_cs_pool_alloc(f.dev.get(), size, false, false, "failed cs", &allocation) == error);
 +            CHECK(!allocation.bo && counters().live == 0);
-+            CHECK(tu_cs_pool_alloc(f.dev.get(), size, false, "recovered cs", &allocation) == VK_SUCCESS);
++            CHECK(tu_cs_pool_alloc(f.dev.get(), size, false, false, "recovered cs", &allocation) == VK_SUCCESS);
 +            check_allocation(allocation, size, false, pooled);
 +            tu_cs_pool_free(f.dev.get(), &allocation);
 +         }
@@ -919,7 +919,7 @@ index 00000000000..f658c34b533
 +{
 +   fixture f;
 +   struct tu_cs_allocation before, after;
-+   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, "conditional neighbor", &before) == VK_SUCCESS);
++   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, false, "conditional neighbor", &before) == VK_SUCCESS);
 +   fill(before, 0x13572468);
 +   struct tu_cs cs;
 +   tu_cs_init(&cs, f.dev.get(), TU_CS_MODE_GROW, 16, "conditional cs");
@@ -928,7 +928,7 @@ index 00000000000..f658c34b533
 +   tu_cond_exec_start(&cs, CP_COND_EXEC_0_RENDER_MODE_SYSMEM);
 +   uint32_t *old_outer = cs.cond_dwords[0];
 +   uint32_t *old_inner = cs.cond_dwords[1];
-+   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, "conditional neighbor", &after) == VK_SUCCESS);
++   CHECK(tu_cs_pool_alloc(f.dev.get(), page, false, false, "conditional neighbor", &after) == VK_SUCCESS);
 +   fill(after, 0x24681357);
 +   emit(&cs, tu_cs_get_space(&cs), 0xaaaa0000);
 +   const uint32_t outer_length = cs.cur - old_outer - 1;
@@ -987,7 +987,7 @@ index 00000000000..f658c34b533
 +            struct tu_cs_allocation allocation;
 +            const bool writeable = (thread + round) & 1;
 +            const uint32_t size = ((round * 13 + thread) % 7 + 1) * page - 4;
-+            CHECK(tu_cs_pool_alloc(f.dev.get(), size, writeable, "thread cs", &allocation) == VK_SUCCESS);
++            CHECK(tu_cs_pool_alloc(f.dev.get(), size, writeable, false, "thread cs", &allocation) == VK_SUCCESS);
 +            {
 +               std::lock_guard<std::mutex> lock(live_mutex);
 +               for (const auto &other : live)
@@ -1028,7 +1028,7 @@ index 00000000000..f658c34b533
 +   for (bool writeable : {false, true}) {
 +      std::vector<struct tu_cs_allocation> allocations(4 * slab_size / page);
 +      for (auto &allocation : allocations)
-+         CHECK(tu_cs_pool_alloc(f.dev.get(), page, writeable, "cache cs", &allocation) == VK_SUCCESS);
++         CHECK(tu_cs_pool_alloc(f.dev.get(), page, writeable, false, "cache cs", &allocation) == VK_SUCCESS);
 +      const unsigned per_slab = slab_size / page;
 +      std::vector<struct tu_cs_allocation> pinned;
 +      std::set<struct tu_bo *> parents;
@@ -1794,7 +1794,7 @@ index 00000000000..242523dcb4d
 +         return VK_ERROR_OUT_OF_HOST_MEMORY;
 +      }
 +
-+      VkResult result = create_bo(dev, TU_CS_SLAB_SIZE, writeable,
++      VkResult result = create_bo(dev, TU_CS_SLAB_SIZE, writeable, false,
 +                                  writeable ? "cs slab rw" : "cs slab ro",
 +                                  &slab->bo);
 +      if (result != VK_SUCCESS) {
