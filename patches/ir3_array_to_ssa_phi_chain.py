@@ -12,16 +12,14 @@ import re
 TARGET = Path("src/freedreno/ir3/ir3_array_to_ssa.c")
 MARKER = "DX29 resolve full trivial IR3 phi chains"
 
-OLD = """static struct ir3_register *
-lookup_value(struct ir3_register *reg)
-{
-   if (!reg)
-      return NULL;
-   if (reg->instr->opc == OPC_META_PHI)
-      return reg->instr->data;
-   return reg;
-}
-"""
+OLD_RE = re.compile(
+    r"static struct ir3_register \\*\\s*"
+    r"lookup_value\\(struct ir3_register \\*reg\\)\\s*\\{"
+    r"\\s*(?:if \\(!reg\\)\\s*return NULL;)?"
+    r"\\s*if \\(reg->instr->opc == OPC_META_PHI\\)\\s*"
+    r"return reg->instr->data;\\s*return reg;\\s*\\}",
+    re.MULTILINE,
+)
 
 NEW = """/* DX29 resolve full trivial IR3 phi chains. */
 static struct ir3_register *
@@ -43,18 +41,18 @@ lookup_value(struct ir3_register *reg)
 def apply_to_source(source: str) -> str:
     marker_count = source.count(MARKER)
     new_count = source.count(NEW)
-    old_count = source.count(OLD)
+    matches = list(OLD_RE.finditer(source))
     if marker_count or new_count:
-        if marker_count == 1 and new_count == 1 and old_count == 0:
+        if marker_count == 1 and new_count == 1 and not matches:
             return source
         raise SystemExit("IR3 phi-chain: partial or corrupted marker state")
-    if old_count != 1:
+    if len(matches) != 1:
         raise SystemExit(
             "IR3 phi-chain: expected exactly one upstream lookup_value() "
-            f"function, found {old_count}"
+            f"function, found {len(matches)}"
         )
-    result = source.replace(OLD, NEW, 1)
-    if result.count(MARKER) != 1 or result.count(NEW) != 1:
+    result = source[:matches[0].start()] + NEW.rstrip() + source[matches[0].end():]
+    if result.count(MARKER) != 1 or result.count(NEW.rstrip()) != 1:
         raise SystemExit("IR3 phi-chain: post-write verification failed")
     return result
 
