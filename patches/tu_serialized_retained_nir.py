@@ -68,7 +68,7 @@ def apply_to_source(source: str) -> str:
         )
 
     count = nir_matches[0].group(1)
-    replacement = NEW_NIR_SHADERS.replace(r"\\1", count)
+    replacement = NEW_NIR_SHADERS.replace(chr(92) + "1", count)
     result = source.replace(nir_matches[0].group(0), SERIALIZED + replacement, 1)
     result = LIBRARY_NIR_RE.sub(NEW_LIBRARY_NIR, result, count=1)
     result = result.replace(
@@ -78,7 +78,7 @@ def apply_to_source(source: str) -> str:
     )
 
     if (result.count(MARKER) != 1 or
-            result.count("struct tu_serialized_nir") != 2 or
+            result.count("struct tu_serialized_nir") != 3 or
             result.count("nir_shader *nir[") != 0 or
             result.count("nir_shader *nir;") != 0):
         raise SystemExit("Serialized retained NIR: post-write verification failed")
