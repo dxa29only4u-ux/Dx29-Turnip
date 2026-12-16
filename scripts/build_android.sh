@@ -142,7 +142,7 @@ mkdir -p "$ROOT_DIR/work"
 {
   printf 'Build profile: %s\n' "$DX29_BUILD_PROFILE"
   printf 'Android compile API: %s\n' "$COMPILE_API"
-  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" ]]; then
+  if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29" ]]; then
     printf 'CFLAGS additions: -O3 -fno-plt -flto=thin -mtune=cortex-a76\n'
     printf 'LDFLAGS additions: -flto=thin\n'
   elif [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-api29" || "$DX29_BUILD_PROFILE" == "performance-thinlto" ]]; then
@@ -184,7 +184,7 @@ EOF
 
 # Meson cross files do not reliably inherit exported CFLAGS/CXXFLAGS/LDFLAGS.
 # Apply the selected profile flags directly through built-in options.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29" ]]; then
 cat >> "$CROSS_FILE" <<'EOF'
 [built-in options]
 c_args = ['-D__ANDROID__', '-Wno-error', '-Wno-deprecated-declarations', '-Wno-incompatible-pointer-types-discards-qualifiers', '-Wno-incompatible-pointer-types', '-O3', '-fno-plt', '-flto=thin', '-mtune=cortex-a76']
@@ -234,7 +234,7 @@ meson setup "$BUILD_DIR" "$MESA_DIR" \
   -Dvideo-codecs=
 
 # Confirm Meson propagated the target tuning flag to actual compile commands.
-if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" ]]; then
+if [[ "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29" || "$DX29_BUILD_PROFILE" == "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29" ]]; then
   NINJA_COMMANDS="$ROOT_DIR/work/ninja-commands.txt"
   ninja -C "$BUILD_DIR" -t commands > "$NINJA_COMMANDS"
   if ! grep -F -- '-mtune=cortex-a76' "$NINJA_COMMANDS" > "$ROOT_DIR/work/cortex-a76-commands.txt"; then
