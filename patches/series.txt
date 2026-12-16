@@ -9,4 +9,5 @@ patches/a6xx_cs_bo_trim.py
 patches/dx29_kgsl_pwr_max.py
 patches/ir3_assume_speculatable_loads.patch
 patches/tu_skip_host_coherent_cache_sync.patch
-patches/ir3_array_to_ssa_phi_chain.py
+patches/tu_serialized_retained_nir.py
+patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch

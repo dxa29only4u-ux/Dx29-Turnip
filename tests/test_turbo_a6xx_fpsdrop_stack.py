@@ -20,7 +20,8 @@ V1_SERIES = [
 V2_SERIES = [
     "patches/ir3_assume_speculatable_loads.patch",
     "patches/tu_skip_host_coherent_cache_sync.patch",
-    "patches/ir3_array_to_ssa_phi_chain.py",
+    "patches/tu_serialized_retained_nir.py",
+    "patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch",
 ]
 
 class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
@@ -48,8 +49,9 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
     def test_patch_rationales_and_safety_notes_are_documented(self):
         self.assertIn("TU_DEBUG=strictspec", self.docs)
         self.assertIn("HOST_COHERENT", self.docs)
-        self.assertIn("trivial SSA phi", self.docs)
+        self.assertIn("Serialized Retained NIR", self.docs)
         self.assertIn("correctness and stability testing is mandatory", self.patch_docs)
+        self.assertIn("pipeline-link overhead", self.patch_docs)
 
     def test_all_three_upstream_patch_files_are_present_and_nonempty(self):
         for path in V2_SERIES:
@@ -58,11 +60,13 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
             self.assertGreater(file_path.stat().st_size, 100, path)
         spec = (ROOT / V2_SERIES[0]).read_text(encoding="utf-8")
         coherent = (ROOT / V2_SERIES[1]).read_text(encoding="utf-8")
-        phi = (ROOT / V2_SERIES[2]).read_text(encoding="utf-8")
+        nir_script = (ROOT / V2_SERIES[2]).read_text(encoding="utf-8")
+        nir_patch = (ROOT / V2_SERIES[3]).read_text(encoding="utf-8")
         self.assertIn("assume_speculatable", spec)
         self.assertIn("cached_non_coherent", coherent)
-        self.assertIn("while (reg && reg->instr->opc == OPC_META_PHI)", phi)
-        self.assertIn("def apply_to_source(source: str)", phi)
+        self.assertIn("struct tu_serialized_nir", nir_script)
+        self.assertIn("DX29 retained NIR serialized storage", nir_script)
+        self.assertIn("tu_serialized_nir", nir_patch)
 
 if __name__ == "__main__":
     unittest.main()

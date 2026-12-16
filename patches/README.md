@@ -45,7 +45,7 @@ The branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-sta
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2` adds three source patches after the v1 FPSDrop Stack:
 - `ir3_assume_speculatable_loads.patch`: adapted from Armada's `0019-tu-ir3-assume-speculatable-loads.patch`; relaxes descriptor-load speculation to recover early preamble scheduling. It assumes valid descriptor indices; set `TU_DEBUG=strictspec` to restore strict checks if a title crashes or renders incorrectly.
 - `tu_skip_host_coherent_cache_sync.patch`: adapted from Armada's `0025-tu-skip-flush-invalidate-of-host-coherent-memory.patch`; skips cache maintenance for HOST_COHERENT allocations that do not need it. Benefit is limited to apps that call flush/invalidate on those allocations.
-- `ir3_array_to_ssa_phi_chain.py`: adapted from Armada's `0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch`; resolves trivial phi chains during IR3 array-to-SSA lowering. This is primarily a shader-IR correctness/stability fix, not a direct FPS optimization.
+- `tu_serialized_retained_nir.py` + `tu/0001-tu-keep-retained-lto-nir-serialized.patch`: adapted from Droid-Deck Drivers; serializes retained post-link NIR for graphics pipeline libraries and deserializes it only when a later link needs it. This targets retained pipeline memory and pipeline-link overhead, and may help shader-pipeline hitching where retained LTO info is used.
 
 Sources:
 - https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/armada-turnip/patches/0019-tu-ir3-assume-speculatable-loads.patch
