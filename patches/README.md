@@ -47,3 +47,8 @@ Branch: `experiment/a618-fs-sam-hoist-lrz-api29`. Base: the user-tested and stat
 2. `a618_lrz_reuse_dont_care.py`: retains prior LRZ state across `LOAD_OP_DONT_CARE` only when the GPU is Adreno 618, LRZ direction tracking is advertised, and `TU_DEBUG=sysmem` is active. GMEM and other GPUs retain upstream behavior. Runtime rollback: `TU_A618_LRZ_REUSE_DONT_CARE=0`. This is aimed at early-depth rejection when sysmem render passes reuse a depth image whose contents were not overwritten.
 
 Both patches are experimental and runtime-device validation is pending. The LRZ change is intentionally inactive unless the renderer explicitly uses forced system-memory mode; do not set `TU_DEBUG=sysmem` globally solely to activate it without benchmarking. For rollback, use the prior `experiment/a618-fs-prefetch-sampler-sched-api29` branch.
+
+
+## Adreno 618 Particle Stack v3 experiment
+
+Branch: `experiment/a618-fs-particle-stack-v3-api29`. Base: the user-tested Particle Stack v2 commit. Adds `a618_fs_sampler_cluster_pressure.py` after the existing v2 stack. When multiple independent, ready SY producers are eligible for the existing A618 fragment sampler-cluster path, it selects the candidate with the smallest `live_effect()`, then the nearest consumer. Dependency, address-register, defer, and readiness checks are unchanged. This avoids the previous first-ready selection and aims to reduce live-register pressure while preserving texture/SFU overlap. It affects Adreno 618 fragment shaders only through the already gated cluster path. Runtime rollback: `TU_A618_FS_SAM_CLUSTER=0`. This is experimental; benchmark against v2 for average FPS, 1% low, stutter, and visual correctness.
