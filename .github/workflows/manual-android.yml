@@ -114,3 +114,5 @@ jobs:
 # CI retrigger for SY/SS scheduler anchor diagnostics.
 
 # Rebuild after matching upstream SY/SS cap whitespace.
+
+# Final CI trigger: corrected Python anchor string in A618 SYSS6 patch.
