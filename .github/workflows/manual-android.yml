@@ -1,4 +1,5 @@
 name: Manual Android Turnip Build
+# v4 A/B: Z-Mutable + MemAvailable; KGSL threaded submit excluded.
 
 on:
   push:
