@@ -3,3 +3,4 @@ patches/mr46926_d32s8_narrow.py
 patches/a6xx_profiled_imm_autotune.py
 patches/a6xx_preempt_optimize.py
 patches/a6xx_zero_work_draw_fastpath.py
+patches/a6xx_storage_image_ubwc.py
