@@ -12,7 +12,7 @@ class CortexA76BuildProfileTests(unittest.TestCase):
 
     def test_profile_uses_android_api_29(self):
         self.assertIn(
-            "turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29) PROFILE_COMPILE_API=29",
+            "turbo-a6xx-thinlto-cortex-a76-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-api29|turbo-a6xx-thinlto-cortex-a76-no-preempt-zerodraw-api29) PROFILE_COMPILE_API=29",
             self.source,
         )
 

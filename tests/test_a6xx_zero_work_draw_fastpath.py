@@ -21,14 +21,17 @@ class A6xxZeroWorkDrawFastPathTests(unittest.TestCase):
     def test_adds_all_a6xx_guards_before_existing_work(self):
         patched = apply_to_source(make_source())
         self.assertEqual(patched.count("DX29 A6xx zero-work draw fast path:"), 8)
-        for name, _signature, condition in FUNCTIONS:
+        for name, signature, condition in FUNCTIONS:
             marker = f"/* DX29 A6xx zero-work draw fast path: {name}. */"
             guard = f"if (CHIP == A6XX && ({condition}))"
-            self.assertEqual(patched.count(marker), 1)
-            self.assertEqual(patched.count(guard), 1)
+            start = patched.index(signature)
+            end = patched.index("\nTU_GENX(", start)
+            region = patched[start:end]
+            self.assertEqual(region.count(marker), 1)
+            self.assertEqual(region.count(guard), 1)
             self.assertLess(
-                patched.index(marker),
-                patched.index("existing_draw_work();", patched.index(marker)),
+                region.index(marker),
+                region.index("existing_draw_work();"),
             )
 
     def test_is_idempotent(self):
