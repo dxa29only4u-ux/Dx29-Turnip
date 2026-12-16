@@ -6,3 +6,5 @@ patches/faux123_a6xx_small_loop_layout.py
 patches/a6xx_pipeline_suballoc_trim.py
 patches/a6xx_depthonly_strip.py
 patches/a6xx_cs_bo_trim.py
+patches/tu_serialized_retained_nir.py
+patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch
