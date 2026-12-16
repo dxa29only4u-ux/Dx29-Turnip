@@ -4,6 +4,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim"
+SERIALIZED_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-serialized-nir-api29"
+SERIALIZED_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-serialized-nir"
 
 
 class CortexA76DepthOnlyCSBOProfileTests(unittest.TestCase):
@@ -22,8 +24,13 @@ class CortexA76DepthOnlyCSBOProfileTests(unittest.TestCase):
             if line.strip() and not line.lstrip().startswith("#")
         ]
         self.assertEqual(
-            entries[-2:],
-            ["patches/a6xx_depthonly_strip.py", "patches/a6xx_cs_bo_trim.py"],
+            entries[-4:],
+            [
+                "patches/a6xx_depthonly_strip.py",
+                "patches/a6xx_cs_bo_trim.py",
+                "patches/tu_serialized_retained_nir.py",
+                "patches/tu/0001-tu-keep-retained-lto-nir-serialized.patch",
+            ],
         )
 
     def test_profile_keeps_api29_thinlto_and_cortex_a76_tuning(self):
@@ -41,6 +48,8 @@ class CortexA76DepthOnlyCSBOProfileTests(unittest.TestCase):
         self.assertIn("DepthOnly-Strip-CS-BO-Trim-Experiment.zip", self.package)
         self.assertIn("CS BO Trim", self.package)
         self.assertIn("four times that usage", self.package)
+        self.assertIn(SERIALIZED_PROFILE, self.package)
+        self.assertIn("Serialized-Retained-NIR-Experiment.zip", self.package)
         self.assertIn("Runtime validation pending", self.package)
 
     def test_workflow_maps_branch_and_manual_profile(self):
@@ -48,6 +57,8 @@ class CortexA76DepthOnlyCSBOProfileTests(unittest.TestCase):
         self.assertIn(f"refs/heads/{BRANCH}", self.workflow)
         self.assertIn(PROFILE, self.workflow)
         self.assertIn('"turbo/**"', self.workflow)
+        self.assertIn(f"- {SERIALIZED_PROFILE}", self.workflow)
+        self.assertIn(f"refs/heads/{SERIALIZED_BRANCH}", self.workflow)
 
     def test_docs_explain_the_memory_retention_scope(self):
         self.assertIn(PROFILE, self.docs)
