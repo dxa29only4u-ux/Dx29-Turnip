@@ -120,3 +120,17 @@ All three patches are applied together after the v1 stack. CI must verify clean 
 ## Cortex-A76 No-Preempt FPS/drop stack v3 — Phi-Chain
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain` keeps the v2 patch stack and the same Android API 29 + ThinLTO + `-mtune=cortex-a76` profile. The requested IR3 trivial phi-chain correctness fix is already present in the pinned Mesa commit `cad5ef5553b83009f6e5c805011b653bd72a46db`: `lookup_value()` follows `OPC_META_PHI` definitions until it reaches a definition that is kept. The v3 build checks for that exact source logic before applying the patch manifest, and does not apply a duplicate standalone patch. This is a compiler correctness safeguard, not a direct FPS optimization. The v3 artifact is separate from v2; device validation remains pending.
+
+
+
+## Cortex-A76 No-Preempt FPS/drop stack v4 — KGSL + Z-Mutable
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgl-submit-membudget-zmutable` is based on the user-tested v3 Phi-Chain branch and retains its full patch series and API29 + ThinLTO + `-mtune=cortex-a76` profile. It adds:
+
+1. **KGSL threaded submit** (ARMSX2 commit `a2569bef6659cb6fe98f643a28d75970279ab022`): selects `VK_QUEUE_SUBMIT_MODE_THREADED` on KGSL so the runtime queue thread, rather than the application's submission thread, waits for a GPU wake-up after inter-frame power collapse. The source measurements were on Adreno 722; benefit on Adreno 618 is unverified.
+
+2. **MemAvailable cache** (ARMSX2 commit `8c968a1915896a3aef019b181e025471d945ea8a`): caches the `/proc/meminfo` available-memory query for 100 ms to reduce repeated open/read/close overhead during Vulkan heap-budget queries. This reduces CPU overhead only when the app queries budgets frequently.
+
+3. **Z-Mutable UBWC** (Armada Turnip patch `0011-tu-z-mutable-ubwc.patch`): allows eligible mutable-format images on A6xx to retain tiled/UBWC layouts. It can reduce memory bandwidth, but is the highest-risk addition because image-format reinterpretation and copy paths may be workload-sensitive. The companion copy-format patch is documented for A740 and is intentionally omitted on this Adreno 618 target.
+
+These patches are experiments, not guaranteed FPS improvements. Reject v4 if it causes color swaps, corrupted textures, flicker, missing surfaces, crashes, worse input latency, or less stable frame pacing. Compare average FPS, 1% low, frame drops/slowmo, input response, glitches and temperature against v3. V3 remains the fallback.
