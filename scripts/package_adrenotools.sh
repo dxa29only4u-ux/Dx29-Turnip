@@ -66,6 +66,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v2-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v3-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -121,6 +124,10 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v2" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack v2"
   export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate layered on the successful Cortex-A76 No-Preempt FPS Drop Stack build. Adds three Turnip/Mesa patches: IR3 speculatable descriptor loads (may improve preamble scheduling on runtime-indexed descriptor workloads, but assumes descriptor indices are valid; TU_DEBUG=strictspec restores strict checks), skip cache maintenance for HOST_COHERENT memory (reduces CPU-side cache-walk overhead only where apps unnecessarily flush/invalidate coherent allocations), and resolve trivial IR3 SSA phi chains (compiler cleanup). These are workload-dependent optimizations, not guaranteed FPS gains. Rendering correctness, stability and frame pacing validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack v3"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based on the successful v2 build. Keeps IR3 speculatable loads and HOST_COHERENT cache-sync skip, plus serialized retained NIR. Adds IR3 trivial phi-chain resolution and paired Z-Mutable UBWC with copy-format tracking. UBWC may reduce memory traffic for compatible mutable images, but can cause rendering or color corruption on unsupported image/view combinations. No FPS gain or Adreno 618 stability is assumed; device testing required."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"

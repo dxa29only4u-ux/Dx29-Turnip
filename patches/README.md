@@ -53,3 +53,18 @@ Sources:
 - https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/mesa/patches/0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch
 
 These are experimental workload-dependent changes. In particular, speculatable loads trade stricter descriptor bounds validation for earlier scheduling, so correctness and stability testing is mandatory.
+
+## Cortex-A76 No-Preempt FPS/drop stack v3
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3` is based on the successful v2 build. It retains every v2 patch, including IR3 speculatable descriptor loads, HOST_COHERENT cache-sync skip, and Serialized Retained NIR. Three further patches are appended:
+
+1. **IR3 trivial phi-chain resolution** (Armada Mesa patch 0015): follows chained trivial SSA phi definitions during IR3 array-to-SSA lowering. This addresses compiler IR correctness when one trivial phi points to another phi that is removed later. Treat it as a correctness/stability fix, not a direct FPS optimization.
+2. **Z-Mutable UBWC** (Armada Turnip patch 0011): keeps selected mutable-format images tiled and allows UBWC where format/view compatibility checks consider it safe. This may reduce memory traffic when a workload creates compatible mutable images; the game may not exercise that path.
+3. **Z-Mutable UBWC copy-format tracking** (Armada Turnip patch 0012): the companion change tracks the format actually used to write mutable UBWC images and uses it during copies, avoiding image/view format mismatches during UBWC decode.
+
+The two Z-Mutable patches must be applied together and in this order. They are distinct from the previously rejected TU_UAV_UBWC experiment. They remain experimental and may cause rendering or color corruption on unsupported image/view combinations. Check image correctness, crashes, frame pacing, 1% low and input response. CI build success is not proof of a performance gain or device stability.
+
+Sources:
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/mesa/patches/0015-ir3-array-to-ssa-resolve-trivial-phi-chains.patch
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/armada-turnip/patches/0011-tu-z-mutable-ubwc.patch
+- https://github.com/armada-os/armada/blob/b6d66f8d8924e1089a8465f0818d2c872966c3a4/packages/armada-turnip/patches/0012-tu-z-mutable-ubwc-copy-format.patch
