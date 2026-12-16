@@ -1281,7 +1281,7 @@ index a6f15622d5e..13a3c172554 100644
 -                     static_cast<enum tu_bo_alloc_flags>(COND(!cs->writeable,
 -                                                   TU_BO_ALLOC_GPU_READ_ONLY) |
 -                                              TU_BO_ALLOC_ALLOW_DUMP |
--                                              tu_bo_ib_flags(cs->device)),
+-                                              COND(cs->ib1, tu_bo_ib1_flags(cs->device))),
 -                     cs->name);
 -   if (result != VK_SUCCESS) {
 -      return result;
@@ -1292,7 +1292,7 @@ index a6f15622d5e..13a3c172554 100644
 -      tu_bo_finish(cs->device, new_bo);
 +   struct tu_cs_allocation allocation;
 +   VkResult result = tu_cs_pool_alloc(cs->device, size * sizeof(uint32_t),
-+                                      cs->writeable, cs->name, &allocation);
++                                      cs->writeable, cs->ib1, cs->name, &allocation);
 +   if (result != VK_SUCCESS)
        return result;
 -   }
@@ -1650,14 +1650,14 @@ index 00000000000..242523dcb4d
 +};
 +
 +static VkResult
-+create_bo(struct tu_device *dev, uint32_t size, bool writeable,
++create_bo(struct tu_device *dev, uint32_t size, bool writeable, bool ib1,
 +          const char *name, struct tu_bo **out)
 +{
 +   VkResult result = tu_bo_init_new(
 +      dev, NULL, out, size,
 +      static_cast<enum tu_bo_alloc_flags>(
 +         COND(!writeable, TU_BO_ALLOC_GPU_READ_ONLY) |
-+         TU_BO_ALLOC_ALLOW_DUMP | tu_bo_ib_flags(dev)),
++         TU_BO_ALLOC_ALLOW_DUMP | COND(ib1, tu_bo_ib1_flags(dev))),
 +      name);
 +   if (result != VK_SUCCESS)
 +      return result;
@@ -1750,17 +1750,17 @@ index 00000000000..242523dcb4d
 +}
 +
 +VkResult
-+tu_cs_pool_alloc(struct tu_device *dev, uint32_t size, bool writeable,
++tu_cs_pool_alloc(struct tu_device *dev, uint32_t size, bool writeable, bool ib1,
 +                 const char *name, struct tu_cs_allocation *out)
 +{
 +   *out = (struct tu_cs_allocation) {};
 +   assert(size);
 +   struct tu_cs_pool *pool = dev->cs_pool;
-+   if (!pool || size > TU_CS_SLAB_SIZE) {
++   if (!pool || ib1 || size > TU_CS_SLAB_SIZE) {
 +      /* Disabled pooling preserves the original BO size, flags and name. */
 +      if (pool)
 +         mtx_lock(&pool->mutex);
-+      VkResult result = create_bo(dev, size, writeable, name, &out->bo);
++      VkResult result = create_bo(dev, size, writeable, ib1, name, &out->bo);
 +      if (result == VK_SUCCESS) {
 +         out->size = size;
 +         if (pool) {
@@ -1986,7 +1986,7 @@ index 00000000000..11338a22439
 +VkResult tu_cs_pool_init(struct tu_device *dev);
 +/* All CS owners must have been finished before destroying the device pool. */
 +void tu_cs_pool_finish(struct tu_device *dev);
-+VkResult tu_cs_pool_alloc(struct tu_device *dev, uint32_t size, bool writeable,
++VkResult tu_cs_pool_alloc(struct tu_device *dev, uint32_t size, bool writeable, bool ib1,
 +                          const char *name, struct tu_cs_allocation *out);
 +void tu_cs_pool_free(struct tu_device *dev, struct tu_cs_allocation *allocation);
 +/* Call before, never while, holding the device BO/statistics mutex. */
