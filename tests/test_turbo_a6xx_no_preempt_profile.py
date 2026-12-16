@@ -19,7 +19,7 @@ class CortexA76NoPreemptProfileTests(unittest.TestCase):
         self.assertNotIn("patches/a6xx_preempt_optimize.py", self.series)
 
     def test_profile_uses_api29_and_cortex_a76_thinlto(self):
-        self.assertIn(f"{PROFILE}) PROFILE_COMPILE_API=29", self.build)
+        self.assertIn(f"{PROFILE}|turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29) PROFILE_COMPILE_API=29", self.build)
         self.assertIn(PROFILE, self.build)
         self.assertIn("-mtune=cortex-a76", self.build)
         self.assertIn("-flto=thin", self.build)
