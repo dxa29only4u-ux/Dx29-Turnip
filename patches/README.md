@@ -61,3 +61,12 @@ Branch: `experiment/a618-fs-particle-stack-v4-api29`. It is based on the user-te
 2. `a618_fs_cluster_live_guard.py`: accepts the v3-ranked cluster candidate only when its `live_effect()` is non-positive. If all ready candidates increase live-register pressure, the scheduler falls back to its existing selection path. It uses the same cluster rollback.
 
 These are separate, source-checked patches, but both affect the sampler-cluster path and should be tested together against v3. They are hypotheses, not claimed performance gains. Compare frametime/1% low and average FPS in the same particle-heavy scene. If v4 regresses, return to `baseline/a618-fs-particle-stack-v3` or the v3 ZIP.
+
+## Adreno 618 Particle Stack v5 experiment
+
+Branch: `experiment/a618-fs-particle-stack-v5-api29`. It is branched from the user-tested and preserved v4 baseline. Adds two conservative A618 sampler-cluster refinements after all v4 patches:
+
+1. `a618_fs_cluster_window2.py`: lowers the maximum tracked outstanding SY-producer window from three to two. The intent is to trade some peak texture/SFU overlap for reduced in-flight pressure and potentially steadier worst-case frametimes. It can also reduce throughput, so average FPS must be checked alongside 1% low.
+2. `a618_fs_cluster_live_guard_strict.py`: changes the v4 cluster acceptance test from `live_effect() <= 0` to `live_effect() < 0`. The cluster path is used only when the candidate is expected to free live registers; zero-effect candidates fall back to the upstream scheduler path.
+
+Both patches are A618-only because they modify the existing Adreno 618 fragment-cluster path. Existing runtime rollback remains `TU_A618_FS_SAM_CLUSTER=0`; full rollback is the unchanged `baseline/a618-fs-particle-stack-v4` branch and v4 package. This is a controlled A/B experiment, not a claim of guaranteed FPS uplift. Test the same particle-heavy scene and compare average FPS, 1% low, frametime consistency, input response, and visual correctness.
