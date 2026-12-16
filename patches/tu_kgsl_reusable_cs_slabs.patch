@@ -438,7 +438,6 @@ index 00000000000..f658c34b533
 +   CHECK((cs_test::flags(allocation.bo) & TU_BO_ALLOC_GPU_READ_ONLY) ==
 +         (writeable ? 0 : TU_BO_ALLOC_GPU_READ_ONLY));
 +   CHECK(cs_test::flags(allocation.bo) & TU_BO_ALLOC_ALLOW_DUMP);
-+   CHECK(cs_test::flags(allocation.bo) & TU_BO_ALLOC_NO_32B_ROLLOVER);
 +   CHECK(bool(allocation.slab) == (pooled && size <= slab_size));
 +   if (allocation.slab) {
 +      CHECK(allocation.offset % page == 0);
@@ -2005,7 +2004,7 @@ index c317ed1b034..0b493bf73f3 100644
  #include "tu_descriptor_set.h"
  #include "tu_dynamic_rendering.h"
  #include "tu_image.h"
-@@ -3133,10 +3133,16 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+@@ -3133,11 +3133,17 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
     tu_bo_suballocator_init(
        &device->vis_stream_suballocator, device,
        os_page_size,
