@@ -69,6 +69,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v3-phi-chain" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-v3-Phi-Chain-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgl-submit-membudget-zmutable" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-FPSDrop-Stack-v4-KGSL-ZMutable-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -218,3 +221,8 @@ EOF
 )
 
 echo "Package created: $DIST_DIR/$ZIP_NAME"
+
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack-v4-kgl-submit-membudget-zmutable" ]]; then
+  export DX29_META_NAME="Dx29 Turnip FPSDrop Stack v4 KGSL + Z-Mutable"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based on the user-tested FPSDrop Stack v3 Phi-Chain. Adds KGSL threaded queue submission, 100 ms MemAvailable caching for Vulkan heap-budget queries, and TU_Z_MUTABLE=2 for eligible mutable-format tiled/UBWC images. Z-Mutable is high-risk for format compatibility and rendering artifacts. The A740-specific copy-format companion patch is intentionally omitted for this Adreno 618 target. Build success does not imply FPS improvement."
+fi
