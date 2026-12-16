@@ -27,3 +27,13 @@ Mesa's IR3 compiler already enables fragment texture prefetch when the device fe
 Expected benefit: hide some texture-fetch latency on small/medium fragment shaders that contain at least three or four eligible samples, which may occur in particle/effect rendering. It will do nothing for shaders whose UVs are transformed, have dynamic LOD/derivatives, are not in the entry block, or do not have enough eligible samples. More prefetch can also increase start-up/register pressure, so FPS gains are not guaranteed.
 
 Rollback: use the stable branch `experiment/a6xx-profiled-imm-preempt-zero-work-draw-api29`; no changes are made to that branch. This is an isolated experimental build, not a universal A6xx default.
+
+## Adreno 618 GPU experiments (stacked after FS texture prefetch)
+
+Branch: `experiment/a618-fs-prefetch-sampler-sched-api29`. Base: the successfully built and user-tested `experiment/a618-fs-prefetch-4-api29` commit `aa01e35d6125f4569bef5c5b3369d09dffe5fa0e`. The branch keeps all baseline patches and adds two independent experiments:
+
+1. `a618_sampler_bandwidth.py`: on GPU ID 618 only, for normalized samplers without comparison or YCbCr conversion, disables anisotropic filtering and linear mip interpolation and adds a default +0.20 LOD bias. This trades some oblique/distant texture sharpness for lower sampling bandwidth. Runtime rollback: `TU_A618_TEXFAST=0`; adjust bias in hundredths with `TU_A618_LODBIAS` (0 disables the bias but keeps the sampler filter changes).
+
+2. `a618_fs_live_pressure_sched.py`: on GPU ID 618 fragment shaders only, when the IR3 scheduler chooses among instructions with the same readiness rank, it prefers the candidate with the smaller net live-register effect before using the existing nearest-consumer tie-break. Readiness priority is unchanged. Runtime rollback: `TU_A618_FS_SCHED_LIVE=0`.
+
+Both are experimental. The sampler patch intentionally changes texture filtering quality; the scheduler patch changes compiler instruction order but not shader semantics. Benchmark separately against the FS-prefetch baseline and inspect for visual regressions. If both reduce performance or stability, return to `experiment/a618-fs-prefetch-4-api29`.
