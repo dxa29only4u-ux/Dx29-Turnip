@@ -6,3 +6,5 @@ patches/a6xx_zero_work_draw_fastpath.py
 patches/a618_fs_prefetch_limit.py
 patches/a618_sampler_bandwidth.py
 patches/a618_fs_live_pressure_sched.py
+patches/a618_fs_sampler_cluster.py
+patches/a618_lrz_reuse_dont_care.py
