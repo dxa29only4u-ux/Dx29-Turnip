@@ -2005,8 +2005,13 @@ index c317ed1b034..0b493bf73f3 100644
  #include "tu_descriptor_set.h"
  #include "tu_dynamic_rendering.h"
  #include "tu_image.h"
-@@ -3081,6 +3082,12 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
-                                           TU_BO_ALLOC_ALLOW_DUMP),
+@@ -3133,10 +3133,16 @@ tu_CreateDevice(VkPhysicalDevice physicalDevice,
+    tu_bo_suballocator_init(
+       &device->vis_stream_suballocator, device,
+       os_page_size,
+       static_cast<enum tu_bo_alloc_flags>(TU_BO_ALLOC_INTERNAL_RESOURCE |
+                                           TU_BO_ALLOC_ALLOW_DUMP |
+                                           tu_bo_ib1_flags(device)),
        "vis_stream_suballoc");
  
 +   if (is_kgsl(physical_device->instance) && !TU_DEBUG_START(NOSLABCS)) {
