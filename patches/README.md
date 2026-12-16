@@ -61,3 +61,11 @@ Branch: `experiment/a618-fs-particle-stack-v4-api29`. It is based on the user-te
 2. `a618_fs_cluster_live_guard.py`: accepts the v3-ranked cluster candidate only when its `live_effect()` is non-positive. If all ready candidates increase live-register pressure, the scheduler falls back to its existing selection path. It uses the same cluster rollback.
 
 These are separate, source-checked patches, but both affect the sampler-cluster path and should be tested together against v3. They are hypotheses, not claimed performance gains. Compare frametime/1% low and average FPS in the same particle-heavy scene. If v4 regresses, return to `baseline/a618-fs-particle-stack-v3` or the v3 ZIP.
+
+## Adreno 618 Particle Stack v4 — forced SYSMEM test variant
+
+Branch: `experiment/a618-fs-particle-stack-v4-sysmem-api29`. This is a separate experiment branched from the user-tested v4 commit; it keeps all twelve v4 patches and adds `a618_force_sysmem.py`.
+
+The new patch sets `TU_DEBUG_SYSMEM` inside Turnip initialization, independent of environment-variable forwarding by the driver loader. It also masks `TU_DEBUG_GMEM` from both `TU_DEBUG` and `TU_DEBUG_FILE`, so a GMEM setting cannot conflict with the forced system-memory path. This activates the v4 `a618_lrz_reuse_dont_care.py` condition on Adreno 618 devices advertising LRZ direction tracking.
+
+This is a forced-render-path experiment, not a guaranteed optimization. SYSMEM can increase external-memory bandwidth and may regress performance on some scenes. Test the same particle-heavy scene against the unmodified v4 ZIP. Roll back by selecting the original v4 driver; do not replace the v4 baseline.
