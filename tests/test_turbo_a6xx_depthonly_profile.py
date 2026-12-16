@@ -39,7 +39,7 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
 
     def test_package_has_a_distinct_depthonly_artifact(self):
         self.assertIn(DEPTHONLY_PROFILE, self.package)
-        self.assertIn("No-Preempt-DepthOnly-Strip-Experiment.zip", self.package)
+        self.assertIn("Cortex-A76-No-Preempt-Frame-Stability.zip", self.package)
         self.assertIn("A6xx Depth-Only Strip", self.package)
         self.assertIn("runtime validation pending", self.package)
 
