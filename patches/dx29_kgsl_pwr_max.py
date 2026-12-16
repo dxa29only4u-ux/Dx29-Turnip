@@ -60,7 +60,7 @@ def apply_to_source(source: str) -> str:
     queue_new_count = source.count(QUEUE_NEW)
     if marker_count or ctx_new_count or queue_new_count:
         if (marker_count == 1 and ctx_new_count == 1 and queue_new_count == 1
-                and ctx_old_count == 0 and queue_old_count == 0):
+                and ctx_old_count == 0 and queue_old_count == 1):
             return source
         raise SystemExit("KGSL PWR_MAX: partial or corrupted marker state")
     if ctx_old_count != 1 or queue_old_count != 1:
