@@ -6,6 +6,8 @@ PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-api29"
 DEPTHONLY_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-api29"
 CS_BO_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-api29"
 CS_BO_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim"
+GMEM_PROFILE = "turbo-a6xx-thinlto-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-gmem-bw10-api29"
+GMEM_BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip-cs-bo-trim-gmem-bw10"
 BRANCH = "turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-depthonly-strip"
 
 
@@ -23,9 +25,10 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
             for line in self.series.splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         ]
-        self.assertEqual(entries[-2:], [
+        self.assertEqual(entries[-3:], [
             "patches/a6xx_depthonly_strip.py",
             "patches/a6xx_cs_bo_trim.py",
+            "patches/a6xx_gmem_bandwidth_10.py",
         ])
         self.assertEqual(entries[:-2], [
             "patches/mr46926_d32s8_narrow.py",
@@ -36,7 +39,7 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
         ])
 
     def test_profile_uses_api29_and_retains_cortex_a76_thinlto(self):
-        self.assertIn(f"{PROFILE}|{DEPTHONLY_PROFILE}|{CS_BO_PROFILE}) PROFILE_COMPILE_API=29", self.build)
+        self.assertIn(f"{PROFILE}|{DEPTHONLY_PROFILE}|{CS_BO_PROFILE}|{GMEM_PROFILE}) PROFILE_COMPILE_API=29", self.build)
         self.assertGreaterEqual(self.build.count(DEPTHONLY_PROFILE), 6)
         self.assertIn("-mtune=cortex-a76", self.build)
         self.assertIn("-flto=thin", self.build)
@@ -49,6 +52,8 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
         self.assertIn("runtime validation pending", self.package)
         self.assertIn(CS_BO_PROFILE, self.package)
         self.assertIn("DepthOnly-Strip-CS-BO-Trim-Experiment.zip", self.package)
+        self.assertIn(GMEM_PROFILE, self.package)
+        self.assertIn("DepthOnly-Strip-CS-BO-Trim-GMEM-BW10-Experiment.zip", self.package)
 
     def test_workflow_maps_the_branch_to_the_new_profile(self):
         self.assertIn(f"- {DEPTHONLY_PROFILE}", self.workflow)
@@ -56,6 +61,8 @@ class CortexA76DepthOnlyProfileTests(unittest.TestCase):
         self.assertIn(DEPTHONLY_PROFILE, self.workflow)
         self.assertIn(f"- {CS_BO_PROFILE}", self.workflow)
         self.assertIn(f"refs/heads/{CS_BO_BRANCH}", self.workflow)
+        self.assertIn(f"- {GMEM_PROFILE}", self.workflow)
+        self.assertIn(f"refs/heads/{GMEM_BRANCH}", self.workflow)
 
 
 if __name__ == "__main__":
