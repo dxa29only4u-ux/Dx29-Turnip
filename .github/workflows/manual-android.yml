@@ -112,3 +112,5 @@ jobs:
             --notes "Experimental Android ARM64 / KGSL Turnip build. Runtime-tested in the reported A6xx setup: average 30–31 FPS, 1% low 25 FPS, no noticeable stutter, no reported glitches, and consistently lower-feeling input latency than Profiled + Preemption. This is a device-tested experimental prerelease, not a universal Adreno compatibility claim. Mesa 27.0.0-devel commit cad5ef5553b83009f6e5c805011b653bd72a46db; Android NDK r29; compiler API 29; -O3 -fno-plt; no LTO. Includes D32S8 narrowing, PROFILED_IMM autotuning and PREEMPT_OPTIMIZE on A6xx."
 
 # CI retrigger for SY/SS scheduler anchor diagnostics.
+
+# Rebuild after matching upstream SY/SS cap whitespace.
