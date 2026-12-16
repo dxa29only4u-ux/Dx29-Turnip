@@ -36,7 +36,10 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
     def test_v2_keeps_base_and_v1_and_appends_three_patches(self):
         entries = [line.strip() for line in self.series.splitlines()
                    if line.strip() and not line.lstrip().startswith("#")]
-        self.assertEqual(entries, BASE_SERIES + V1_SERIES + V2_SERIES)
+        expected = BASE_SERIES + V1_SERIES + V2_SERIES
+        self.assertEqual(entries[:len(expected)], expected)
+        # Later experiments may append patches, but the v2 stack stays intact.
+        self.assertGreaterEqual(len(entries), len(expected))
 
     def test_v2_uses_same_no_preempt_api29_profile_and_unique_artifact(self):
         self.assertIn(BASE_BRANCH, self.docs)
