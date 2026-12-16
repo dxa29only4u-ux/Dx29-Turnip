@@ -21,51 +21,57 @@ FUNCTIONS = (
 )
 
 
+def _function_region(source: str, signature: str) -> tuple[int, int]:
+    if source.count(signature) != 1:
+        raise SystemExit(
+            f"A6xx zero-work draw patch: expected one {signature!r} signature"
+        )
+    start = source.find(signature)
+    body = source.find("{", start)
+    if body < 0:
+        raise SystemExit("A6xx zero-work draw patch: function opening brace missing")
+    end = source.find("\nTU_GENX(", body)
+    if end < 0:
+        raise SystemExit("A6xx zero-work draw patch: TU_GENX terminator missing")
+    return body, end
+
+
 def apply_to_source(source: str) -> str:
     result = source
 
     for name, signature, condition in FUNCTIONS:
         marker = f"{MARKER_PREFIX}{name}. */"
-        marker_count = result.count(marker)
         guard = f"if (CHIP == A6XX && ({condition}))"
+        body, end = _function_region(result, signature)
+        region = result[body:end]
+
+        marker_count = region.count(marker)
         if marker_count:
-            if marker_count == 1 and result.count(guard) == 1:
+            if marker_count == 1 and region.count(guard) == 1:
                 continue
             raise SystemExit(
                 f"A6xx zero-work draw patch: partial or duplicated marker for {name}"
             )
 
-        signature_count = result.count(signature)
-        if signature_count != 1:
-            raise SystemExit(
-                f"A6xx zero-work draw patch: expected one {signature!r} signature, "
-                f"found {signature_count}; refusing approximate edit"
-            )
-
-        function_start = result.find(signature)
-        body_start = result.find("{", function_start)
-        if body_start < 0:
-            raise SystemExit(
-                f"A6xx zero-work draw patch: opening brace missing for {name}"
-            )
-
-        line_end = result.find("\\n", body_start)
-        if line_end < 0:
+        line_end = result.find("\n", body)
+        if line_end < 0 or line_end > end:
             raise SystemExit(
                 f"A6xx zero-work draw patch: function body line missing for {name}"
             )
 
         insertion = (
-            f"   {marker}\\n"
-            f"   {guard}\\n"
-            "      return;\\n\\n"
+            f"   {marker}\n"
+            f"   {guard}\n"
+            "      return;\n\n"
         )
         result = result[: line_end + 1] + insertion + result[line_end + 1 :]
 
-    for name, _signature, condition in FUNCTIONS:
+    for name, signature, condition in FUNCTIONS:
         marker = f"{MARKER_PREFIX}{name}. */"
         guard = f"if (CHIP == A6XX && ({condition}))"
-        if result.count(marker) != 1 or result.count(guard) != 1:
+        body, end = _function_region(result, signature)
+        region = result[body:end]
+        if region.count(marker) != 1 or region.count(guard) != 1:
             raise SystemExit(
                 f"A6xx zero-work draw patch: persisted-state check failed for {name}"
             )

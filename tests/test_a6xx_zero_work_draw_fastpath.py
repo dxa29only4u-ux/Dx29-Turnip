@@ -7,14 +7,14 @@ def make_source():
     chunks = []
     for name, signature, _condition in FUNCTIONS:
         chunks.append(
-            f"template <chip CHIP>\\n"
-            f"void {signature} commandBuffer)\\n"
-            f"{{\\n"
-            f"   existing_draw_work();\\n"
-            f"}}\\n"
-            f"TU_GENX({name});\\n"
+            f"template <chip CHIP>\n"
+            f"void {signature} commandBuffer)\n"
+            f"{{\n"
+            f"   existing_draw_work();\n"
+            f"}}\n"
+            f"TU_GENX({name});\n"
         )
-    return "\\n".join(chunks)
+    return "\n".join(chunks)
 
 
 class A6xxZeroWorkDrawFastPathTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class A6xxZeroWorkDrawFastPathTests(unittest.TestCase):
             apply_to_source(source)
 
     def test_fails_closed_on_duplicate_signature(self):
-        source = make_source() + "\\nvoid tu_CmdDraw(VkCommandBuffer duplicate) {}\\n"
+        source = make_source() + "\nvoid tu_CmdDraw(VkCommandBuffer duplicate) {}\n"
         with self.assertRaises(SystemExit):
             apply_to_source(source)
 
