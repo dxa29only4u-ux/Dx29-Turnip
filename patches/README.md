@@ -37,3 +37,13 @@ Branch: `experiment/a618-fs-prefetch-sampler-sched-api29`. Base: the successfull
 2. `a618_fs_live_pressure_sched.py`: on GPU ID 618 fragment shaders only, when the IR3 scheduler chooses among instructions with the same readiness rank, it prefers the candidate with the smaller net live-register effect before using the existing nearest-consumer tie-break. Readiness priority is unchanged. Runtime rollback: `TU_A618_FS_SCHED_LIVE=0`.
 
 Both are experimental. The sampler patch intentionally changes texture filtering quality; the scheduler patch changes compiler instruction order but not shader semantics. Benchmark separately against the FS-prefetch baseline and inspect for visual regressions. If both reduce performance or stability, return to `experiment/a618-fs-prefetch-4-api29`.
+
+## Additional Adreno 618 GPU experiments (stacked on Particle Stack)
+
+Branch: `experiment/a618-fs-sam-hoist-lrz-api29`. Base: the user-tested and statically validated `experiment/a618-fs-prefetch-sampler-sched-api29` package, retaining its entire patch stack. Adds two guarded experiments:
+
+1. `a618_fs_sampler_cluster.py`: on Adreno 618 fragment shaders only, when a texture/SFU latency window is already outstanding, schedule another independent ready texture/SFU producer before ordinary instructions. It preserves dependency, address-register, and defer checks, and caps outstanding SY producers at four. Runtime rollback: `TU_A618_FS_SAM_CLUSTER=0`. Expected benefit is better overlap of particle/effect texture fetches; it may not help shaders with few independent fetches.
+
+2. `a618_lrz_reuse_dont_care.py`: retains prior LRZ state across `LOAD_OP_DONT_CARE` only when the GPU is Adreno 618, LRZ direction tracking is advertised, and `TU_DEBUG=sysmem` is active. GMEM and other GPUs retain upstream behavior. Runtime rollback: `TU_A618_LRZ_REUSE_DONT_CARE=0`. This is aimed at early-depth rejection when sysmem render passes reuse a depth image whose contents were not overwritten.
+
+Both patches are experimental and runtime-device validation is pending. The LRZ change is intentionally inactive unless the renderer explicitly uses forced system-memory mode; do not set `TU_DEBUG=sysmem` globally solely to activate it without benchmarking. For rollback, use the prior `experiment/a618-fs-prefetch-sampler-sched-api29` branch.
