@@ -47,6 +47,9 @@ ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-$DX29_BUILD_PROF
 if [[ "${GITHUB_REF_NAME:-}" == "experiment/a618-fs-prefetch-sampler-sched-api29" ]]; then
   ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-a618-fs-particle-stack-api29.zip"
 fi
+if [[ "${GITHUB_REF_NAME:-}" == "experiment/a618-fs-sam-hoist-lrz-api29" ]]; then
+  ZIP_NAME="Dx29-Turnip-$MESA_VERSION-$SHORT_COMMIT-android-arm64-a618-fs-particle-stack-v2-api29.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -78,6 +81,10 @@ fi
 if [[ "${GITHUB_REF_NAME:-}" == "experiment/a618-fs-prefetch-sampler-sched-api29" ]]; then
   export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A618 FS Prefetch + Sampler Bandwidth + FS Scheduler API29)"
   export DX29_META_DESCRIPTION="Experimental Adreno 618-only stack on the user-tested Profiled IMM + Preemption + Zero-Work Draw baseline. Adds four-slot fragment texture prefetch, an optional-eligible sampler bandwidth fast path (anisotropy off, nearest mip selection, default +0.20 LOD bias), and a fragment-shader register-pressure scheduling tie-break. Runtime controls: TU_A618_TEXFAST=0 disables sampler changes; TU_A618_FS_SCHED_LIVE=0 restores upstream fragment scheduling; TU_A618_LODBIAS controls the extra LOD bias in hundredths. Sampler filtering changes image quality. Compiled and statically validated; device runtime validation pending."
+fi
+if [[ "${GITHUB_REF_NAME:-}" == "experiment/a618-fs-sam-hoist-lrz-api29" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Mesa $MESA_VERSION (A618 Particle Stack v2: FS Sampler Cluster + LRZ)"
+  export DX29_META_DESCRIPTION="Experimental Adreno 618-only stack on the user-tested A618 FS Particle Stack base. Adds ready fragment texture-fetch clustering with at most four outstanding SY producers and guarded LRZ reuse for LOAD_OP_DONT_CARE only under TU_DEBUG=sysmem when LRZ direction tracking is available. Runtime controls: TU_A618_FS_SAM_CLUSTER=0 disables fetch clustering; TU_A618_LRZ_REUSE_DONT_CARE=0 restores upstream LRZ invalidation. Existing FS texture prefetch, sampler bandwidth, and register-pressure scheduling options are retained. Compiled and statically validated; device runtime validation pending."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
