@@ -31,6 +31,10 @@ The transform makes the emitted command-stream tail reusable only when its alloc
 
 ## ThinLTO + Loop40 + suballocation trim comparison
 
-Branch `turbo/a6xx-thinlto-loop40-suballoc-experiment` retains the user-tested ThinLTO API29 Turbo stack, the A6xx Loop40 patch `faux123_a6xx_small_loop_layout.py`, and pipeline/shader suballocation trimming. It deliberately omits `turbo_a6xx_loop_unroll_48.py` from `series.txt`, so the aggressive A6xx NIR unroll budget stays at 40. The regular budget remains 32.
+Branch turbo/a6xx-thinlto-loop40-suballoc-experiment retains the user-tested ThinLTO API29 Turbo stack, the A6xx Loop40 patch `faux123_a6xx_small_loop_layout.py`, and pipeline/shader suballocation trimming. It deliberately omits `turbo_a6xx_loop_unroll_48.py` from `series.txt`, so the aggressive A6xx NIR unroll budget stays at 40. The regular budget remains 32.
 
 This branch exists to compare Loop40 against the prior Loop48 + Suballoc build while keeping the suballocation patch constant. The Loop48 branch is retained unchanged. No runtime result is assumed before device testing.
+
+## Cortex-A76 No-Preempt FPS/drop stack
+
+The branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack` applies three transforms after the existing No-Preempt series. The depth-only output strip is A6xx-only and skips fragment, transform-feedback and pipeline-library cases. The CS BO trim (adapted from [Droid-Deck Drivers PR #29](https://github.com/Droid-Deck/Drivers/pull/29)) releases an oversized retained command-stream BO only when its recent use can be measured safely. The KGSL PWR_MAX queue constraint is adapted from [GR2port's Turnip KGSL power-constraint patch](https://github.com/junminlee2004/GR2port/blob/main/android/turnip/kgsl-power-constraint.patch); it requests the top GPU power level while a queue works and falls back to normal behaviour if the kernel refuses it. PWR_MAX may increase heat and power use. These changes are experimental; build success is not a device-performance result.

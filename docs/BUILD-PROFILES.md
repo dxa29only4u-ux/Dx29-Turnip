@@ -93,3 +93,14 @@ Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` is created fro
 ## Cortex-A76 No-Preempt — device test record
 
 Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` passed CI build, AdrenoTools packaging, and static ZIP validation in [run #112](https://github.com/dxa29only4u-ux/Dx29-Turnip/actions/runs/49634318689). The user then tested the package in-game and reported average 30–32 FPS, 1% low 27 FPS, no noticeable stutter, less frequent FPS drops, and excellent input response. This is currently the strongest reported result for this device/game combination. It remains an experimental candidate pending repeatability checks; it does not replace the selected Loop40 + Suballoc baseline or public releases.
+
+
+## Cortex-A76 No-Preempt FPS/drop stack experiment
+
+Branch `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack` starts directly from `turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt` and preserves its Android API 29, ThinLTO and `-mtune=cortex-a76` build configuration. It adds three source-checked transforms in one batch:
+
+1. `a6xx_depthonly_strip.py` removes unused user-varying outputs from A6xx depth-only pipelines when no fragment shader, transform feedback or pipeline-library condition makes the transform unsafe. This can reduce vertex work for matching depth passes; scenes that do not use those passes will not benefit.
+2. `a6xx_cs_bo_trim.py` releases a retained read-only command-stream BO only when recent usage is safely measurable and the allocation is more than four times that use. This limits oversized retained command-stream memory; it is not a direct shader-throughput optimization.
+3. `dx29_kgsl_pwr_max.py` requests `KGSL_CONSTRAINT_PWR_MAX` for each Turnip queue context. This aims to prevent GPU DVFS downshifts while the queue is active, which may reduce frequency-related drops if the kernel accepts the constraint. It can raise power draw, battery use and temperature, and is kernel-dependent.
+
+The PWR_MAX approach is adapted from the GR2port Turnip KGSL power-constraint patch. The two A6xx transforms are source-checked; the command-stream trim has an upstream reference in Droid-Deck Drivers PR #29. CI proves the pinned Mesa source accepts the transforms and builds; it does not prove a higher FPS or better 1% low on Adreno 618. Compare average FPS, 1% low, drops/slowmo, stutter, artifacts, crashes, input response and device temperature against the unmodified No-Preempt package. Keep the experiment separate until device testing confirms the result.

@@ -60,6 +60,9 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment" ]]; then
   ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-ThinLTO-A6xx-Loop40-Suballoc-Experiment.zip"
 fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack" ]]; then
+  ZIP_NAME="Dx29-Turnip-Turbo-v0.1.1-Cortex-A76-No-Preempt-FPSDrop-Stack-Experiment.zip"
+fi
 
 mkdir -p "$DIST_DIR"
 STAGE_DIR="$(mktemp -d)"
@@ -107,6 +110,10 @@ fi
 if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-experiment" ]]; then
   export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 + ThinLTO + A6xx Loop40 + Suballoc Trim"
   export DX29_META_DESCRIPTION="Experimental build based on ThinLTO API29 and Turbo v0.1.1, with the A6xx aggressive NIR loop-unroll budget set to 40 (regular limit 32), plus source-checked pipeline/shader suballocation trimming adapted from Droid-Deck Drivers PR #29. The Loop48 override is omitted. Adreno 618 runtime validation pending."
+fi
+if [[ "$GITHUB_REF" == "refs/heads/turbo/a6xx-thinlto-loop40-suballoc-cortex-a76-no-preempt-fpsdrop-stack" ]]; then
+  export DX29_META_NAME="Dx29 Turnip Turbo v0.1.1 Cortex-A76 No-Preempt FPS Drop Stack"
+  export DX29_META_DESCRIPTION="Experimental Adreno 6xx candidate based directly on Cortex-A76 No-Preempt: API29, ThinLTO, Cortex-A76 tuning, D32S8 narrowing, PROFILED_IMM, vertex-uniform handling and Loop40. Adds A6xx depth-only output stripping, safe oversized command-stream BO trimming, and a KGSL PWR_MAX queue constraint to request the highest GPU power level while the queue runs. The kernel may reject or ignore PWR_MAX; when active it can increase power, battery use and temperature. The two A6xx transforms target only matching paths and are not guaranteed FPS gains. Runtime FPS/frame-pacing validation pending."
 fi
 export DX29_META_AUTHOR="dxa29only4u"
 export DX29_META_MIN_API="$ANDROID_MIN_API"
