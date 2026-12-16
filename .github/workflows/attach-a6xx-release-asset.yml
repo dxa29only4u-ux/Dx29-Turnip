@@ -20,6 +20,9 @@ jobs:
     name: Attach validated Cortex-A76 No-Preempt ZIP
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Download previously validated build artifact
         uses: actions/download-artifact@v4
         with:
