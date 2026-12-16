@@ -13,6 +13,7 @@ MARKER = "/* DX29 A618-only outstanding SY/SS cap: six producers. */"
 OLD = (
     "   if (ctx->sy_index - ctx->first_outstanding_sy_index >= 8 && is_sy_producer(instr))\n"
     "      return true;\n"
+    "\\n"
     "   if (ctx->ss_index - ctx->first_outstanding_ss_index >= 8 && is_ss_producer(instr))\n"
     "      return true;"
 )
