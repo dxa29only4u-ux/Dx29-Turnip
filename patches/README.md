@@ -52,3 +52,12 @@ Both patches are experimental and runtime-device validation is pending. The LRZ 
 ## Adreno 618 Particle Stack v3 experiment
 
 Branch: `experiment/a618-fs-particle-stack-v3-api29`. Base: the user-tested Particle Stack v2 commit. Adds `a618_fs_sampler_cluster_pressure.py` after the existing v2 stack. When multiple independent, ready SY producers are eligible for the existing A618 fragment sampler-cluster path, it selects the candidate with the smallest `live_effect()`, then the nearest consumer. Dependency, address-register, defer, and readiness checks are unchanged. This avoids the previous first-ready selection and aims to reduce live-register pressure while preserving texture/SFU overlap. It affects Adreno 618 fragment shaders only through the already gated cluster path. Runtime rollback: `TU_A618_FS_SAM_CLUSTER=0`. This is experimental; benchmark against v2 for average FPS, 1% low, stutter, and visual correctness.
+
+## Adreno 618 Particle Stack v4 experiment
+
+Branch: `experiment/a618-fs-particle-stack-v4-api29`. It is based on the user-tested v3 stack and preserves the v3 baseline branch unchanged. It adds two conservative scheduler experiments after the v3 patches:
+
+1. `a618_fs_cluster_window.py`: reduces the A618 fragment sampler-cluster's maximum outstanding SY producer window from four to three. This trades some possible fetch overlap for lower in-flight pressure; it may improve frametime consistency but can reduce throughput. It is guarded by the existing `TU_A618_FS_SAM_CLUSTER=0` cluster rollback.
+2. `a618_fs_cluster_live_guard.py`: accepts the v3-ranked cluster candidate only when its `live_effect()` is non-positive. If all ready candidates increase live-register pressure, the scheduler falls back to its existing selection path. It uses the same cluster rollback.
+
+These are separate, source-checked patches, but both affect the sampler-cluster path and should be tested together against v3. They are hypotheses, not claimed performance gains. Compare frametime/1% low and average FPS in the same particle-heavy scene. If v4 regresses, return to `baseline/a618-fs-particle-stack-v3` or the v3 ZIP.
