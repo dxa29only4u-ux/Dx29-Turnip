@@ -20,7 +20,7 @@ V1_SERIES = [
 V2_SERIES = [
     "patches/ir3_assume_speculatable_loads.patch",
     "patches/tu_skip_host_coherent_cache_sync.patch",
-    "patches/ir3_array_to_ssa_phi_chain.patch",
+    "patches/ir3_array_to_ssa_phi_chain.py",
 ]
 
 class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
@@ -62,6 +62,7 @@ class CortexA76NoPreemptFPSDropStackV2Tests(unittest.TestCase):
         self.assertIn("assume_speculatable", spec)
         self.assertIn("cached_non_coherent", coherent)
         self.assertIn("while (reg && reg->instr->opc == OPC_META_PHI)", phi)
+        self.assertIn("def apply_to_source(source: str)", phi)
 
 if __name__ == "__main__":
     unittest.main()
