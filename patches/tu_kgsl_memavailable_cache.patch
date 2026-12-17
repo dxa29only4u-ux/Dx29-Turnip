@@ -21,7 +21,7 @@ diff --git a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.
  #include "util/u_atomic.h"
  #include "util/u_debug.h"
  #include "util/u_process.h"
-@@ -2197,6 +2198,30 @@ tu_get_system_heap_size(struct tu_physical_device *physical_device)
+@@ -2197,5 +2198,29 @@ tu_get_system_heap_size(struct tu_physical_device *physical_device)
     return available_ram;
  }
 
@@ -52,7 +52,7 @@ diff --git a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.
  static inline VkDeviceSize
  tu_get_budget_memory(struct tu_physical_device *physical_device, uint64_t heap_used)
  {
-@@ -2208,9 +2233,12 @@ tu_get_budget_memory(struct tu_physical_device *physical_device, uint64_t heap_u
+@@ -2208,8 +2233,13 @@ tu_get_budget_memory(struct tu_physical_device *physical_device, uint64_t heap_used)
      */
     const float percent = 0.9f;
 
@@ -80,6 +80,6 @@ diff --git a/src/freedreno/vulkan/tu_device.h b/src/freedreno/vulkan/tu_device.h
 +   /* The last MemAvailable read and when (os_time_get_nano), for the budget */
 +   uint64_t mem_available;
 +   uint64_t mem_available_at;
- 
+
     struct vk_sync_type syncobj_type;
     struct vk_sync_timeline_type timeline_type;
