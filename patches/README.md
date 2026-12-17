@@ -70,3 +70,10 @@ Branch: `experiment/a618-kgsl-memavailable-cache`, based directly on the user-te
 This does not change HOST_COHERENT/HOST_CACHED flags, GPU cache policy, synchronization primitives, command-stream allocation, or shader scheduling. If MemAvailable cannot be read, it falls back to Mesa's original heap-budget helper. The value can be stale by at most 100 ms, so it may briefly overestimate or underestimate system memory availability under rapid memory pressure. The source patch reports 60–90 us per read on Adreno 613/722; no Adreno 618 uplift is assumed. Expected benefit is limited to CPU overhead in workloads that repeatedly request memory budget; it does not increase GPU shader throughput.
 
 Keep experimental until tested on Adreno 618. Compare CPU load, frame pacing, average FPS, 1% low, and memory-pressure behavior. Reject if memory pressure, stutter, or FPS worsens.
+
+
+## KGSL MemAvailable cache experiment (source-checked transform)
+
+Branch: `experiment/a618-kgsl-memavailable-cache`, based directly on the user-tested `baseline/a618-kgsl-poolcs-pwrmax-v4`. The experiment uses `tu_kgsl_memavailable_cache.py` rather than a line-number-sensitive unified diff. It inserts a process-wide atomic cache into `tu_device.cc`, uses `os_time_get_nano()` to refresh `/proc/meminfo` MemAvailable at most every 100 ms, and falls back to Mesa's original heap-budget helper if the read fails. It does not modify `tu_device.h`, memory-type/cache flags, GPU synchronization, command streams, shaders, or GMEM.
+
+The transform requires exactly one matching include, budget-function anchor, and original budget-helper call; it stops rather than guessing if the pinned Mesa source differs. The cached value can be up to 100 ms old. Expected benefit is limited to CPU overhead in workloads whose allocator repeatedly asks for the Vulkan heap budget; no Adreno 618 FPS increase is assumed. Keep experimental and reject if memory-pressure reporting, stutter, average FPS, 1% low, or stability regresses.

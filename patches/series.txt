@@ -13,4 +13,4 @@ patches/a618_fs_cluster_window.py
 patches/a618_fs_cluster_live_guard.py
 patches/a618_kgsl_pwrmax.py
 patches/tu_kgsl_reusable_cs_slabs.patch
-patches/tu_kgsl_memavailable_cache.patch
+patches/tu_kgsl_memavailable_cache.py
