@@ -73,7 +73,7 @@ diff --git a/src/freedreno/vulkan/tu_device.cc b/src/freedreno/vulkan/tu_device.
 diff --git a/src/freedreno/vulkan/tu_device.h b/src/freedreno/vulkan/tu_device.h
 --- a/src/freedreno/vulkan/tu_device.h
 +++ b/src/freedreno/vulkan/tu_device.h
-@@ -188,6 +188,9 @@ struct tu_physical_device
+@@ -188,5 +188,8 @@ struct tu_physical_device
     struct tu_memory_heap heap;
     /* Heap usage, shared with other instances using the same device */
     struct vk_memory_budget *memory_budget;
