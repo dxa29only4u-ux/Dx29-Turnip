@@ -61,3 +61,12 @@ Branch: `experiment/a618-fs-particle-stack-v4-api29`. It is based on the user-te
 2. `a618_fs_cluster_live_guard.py`: accepts the v3-ranked cluster candidate only when its `live_effect()` is non-positive. If all ready candidates increase live-register pressure, the scheduler falls back to its existing selection path. It uses the same cluster rollback.
 
 These are separate, source-checked patches, but both affect the sampler-cluster path and should be tested together against v3. They are hypotheses, not claimed performance gains. Compare frametime/1% low and average FPS in the same particle-heavy scene. If v4 regresses, return to `baseline/a618-fs-particle-stack-v3` or the v3 ZIP.
+
+
+## KGSL MemAvailable cache experiment
+
+Branch: `experiment/a618-kgsl-memavailable-cache`, based directly on the user-tested `baseline/a618-kgsl-poolcs-pwrmax-v4`. Adds only `tu_kgsl_memavailable_cache.patch`. It caches the current `/proc/meminfo` MemAvailable value for up to 100 ms, avoiding repeated open/read/close operations when an application allocator such as VMA queries the Vulkan heap budget frequently.
+
+This does not change HOST_COHERENT/HOST_CACHED flags, GPU cache policy, synchronization primitives, command-stream allocation, or shader scheduling. If MemAvailable cannot be read, it falls back to Mesa's original heap-budget helper. The value can be stale by at most 100 ms, so it may briefly overestimate or underestimate system memory availability under rapid memory pressure. The source patch reports 60–90 us per read on Adreno 613/722; no Adreno 618 uplift is assumed. Expected benefit is limited to CPU overhead in workloads that repeatedly request memory budget; it does not increase GPU shader throughput.
+
+Keep experimental until tested on Adreno 618. Compare CPU load, frame pacing, average FPS, 1% low, and memory-pressure behavior. Reject if memory pressure, stutter, or FPS worsens.
