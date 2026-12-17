@@ -11,12 +11,12 @@ from pathlib import Path
 
 source = (
     Path(__file__).resolve().parents[1]
-    / "work" / "mesa" / "src" / "freedreno" / "vulkan" / "tu_device.cc"
+    / "work" / "mesa" / "src" / "freedreno" / "vulkan" / "tu_drirc_gen.py"
 )
 text = source.read_text()
 
-old = "DRI_CONF_TU_OVERRIDE_UNCACHED_AS_CACHE_COHERENT(false)"
-new = "DRI_CONF_TU_OVERRIDE_UNCACHED_AS_CACHE_COHERENT(true)"
+old = 'B("tu_override_uncached_as_cache_coherent", False,'
+new = 'B("tu_override_uncached_as_cache_coherent", True,'
 
 if text.count(old) == 1:
     text = text.replace(old, new, 1)
@@ -24,8 +24,8 @@ elif text.count(new) == 1:
     print("Cached-coherent host-memory option is already enabled.")
 else:
     raise SystemExit(
-        "Expected exactly one uncached-as-cache-coherent DRI default anchor; "
-        "Mesa source layout changed or the option is missing."
+        "Expected exactly one tu_override_uncached_as_cache_coherent DRI option "
+        f"anchor in {source.name}; Mesa source layout changed or the option is missing."
     )
 
 source.write_text(text)
